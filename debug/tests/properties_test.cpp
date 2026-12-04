@@ -223,6 +223,57 @@ void testFactoryCoverage() {
     CHECK_MSG(tags > 50, "the factory only offered " + std::to_string(tags) + " tags");
 }
 
+void testGearboxWidgets() {
+    XmlParser parser;
+    auto parsed = parser.parse(R"(<screen id="gear-test">
+      <hpattern id="h" forwardGears="8" reverse="true" gear="3"/>
+      <sequential id="s" forwardGears="12" reverse="false" gear="5"/>
+      <rangesplitter id="r" groups="A,B,C" gearsPerGroup="6"
+                     splitOptions="L,M,H" groupIndex="1"
+                     gearIndex="4" splitterIndex="2"/>
+      <automaticshifter id="a" positions="P,R,N,D,L" positionIndex="3"/>
+    </screen>)");
+    CHECK(parsed.root != nullptr);
+    if (!parsed.root || parsed.root->children().size() != 4) return;
+
+    auto* h = dynamic_cast<HPatternShifter*>(parsed.root->children()[0].get());
+    auto* seq = dynamic_cast<SequentialShifter*>(parsed.root->children()[1].get());
+    auto* range = dynamic_cast<RangeSplitterShifter*>(parsed.root->children()[2].get());
+    auto* automatic = dynamic_cast<AutomaticShifter*>(parsed.root->children()[3].get());
+    CHECK(h != nullptr);
+    CHECK(seq != nullptr);
+    CHECK(range != nullptr);
+    CHECK(automatic != nullptr);
+    if (h) {
+        CHECK(h->forwardGears() == 8);
+        CHECK(h->gear() == 3);
+        CHECK(h->gearText() == "3");
+        CHECK(setWidgetProperty(*h, "gear", "8"));
+        CHECK(h->gear() == 8);
+    }
+    if (seq) {
+        CHECK(seq->forwardGears() == 12);
+        CHECK(!seq->reverseEnabled());
+        CHECK(seq->gear() == 5);
+    }
+    if (range) {
+        CHECK(range->groups().size() == 3);
+        CHECK(range->groupIndex() == 1);
+        CHECK(range->gearsPerGroup() == 6);
+        CHECK(range->gearIndex() == 4);
+        CHECK(range->splitOptions().size() == 3);
+        CHECK(range->splitterIndex() == 2);
+        CHECK(range->selection() == "B4H");
+        CHECK(widgetProperty(*range, "selection") == "B4H");
+    }
+    if (automatic) {
+        CHECK(automatic->positions().size() == 5);
+        CHECK(automatic->positionIndex() == 3);
+        CHECK(automatic->position() == "D");
+        CHECK(widgetProperty(*automatic, "position") == "D");
+    }
+}
+
 void testNameDrift() {
     // The parser and the registry describe one contract from two sides: what a
     // layout may write, a script must be able to read and write back. Tracing
@@ -519,6 +570,7 @@ int main() {
     testHostClasses();
     testRoundTrip();
     testFactoryCoverage();
+    testGearboxWidgets();
     testNameDrift();
     testValidation();
     testValueCheck();
