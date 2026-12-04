@@ -1218,8 +1218,20 @@ void Kernel::update() {
     // When a second finger arrives, preserve the primary pointer's existing
     // capture and route every finger independently. This is intentionally
     // separate from pinch/pan: cockpit controls need two simultaneous drags.
+    const bool enteringMultiTouch = m_input.touchCount > 1 && !m_multiTouchActive;
     const bool multiTouch = m_input.touchCount > 1 || m_multiTouchActive;
     if (multiTouch) {
+        if (enteringMultiTouch) {
+            // A second finger changes the interaction from a content gesture
+            // to independent control input; do not let pan/long-press/pinch
+            // consume either cockpit finger.
+            m_holdArmed = false;
+            m_holdWidget = nullptr;
+            m_panActive = false;
+            m_panTarget = nullptr;
+            m_pinchWidget = nullptr;
+            m_pinchPrevDist = 0.0f;
+        }
         m_multiTouchActive = m_input.touchCount > 1;
         const int n = std::clamp(m_input.touchCount, 0,
                                  InputState::kMaxTouchPoints);
