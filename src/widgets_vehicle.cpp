@@ -189,6 +189,7 @@ void HPatternShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     const Offset2D p = gearLocalPoint(*this, point);
     const float header = std::max(16.0f, b.h * 0.18f);
     const float footer = std::max(18.0f, b.h * 0.18f);
+    if (p.y < header || p.y > b.h) return;
     const float contentY = p.y - header;
     const float contentH = b.h - header - footer;
     if (contentY >= contentH) { selectGear(0); return; }
@@ -243,6 +244,7 @@ void SequentialShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     const Rect b = bounds();
     const Offset2D p = gearLocalPoint(*this, point);
     const float header = std::max(16.0f, b.h * 0.18f);
+    if (p.y < header || p.y > b.h) return;
     const float y = p.y - header;
     const float contentH = b.h - header;
     if (y < contentH * 0.34f) shiftBy(1);
@@ -326,6 +328,7 @@ void RangeSplitterShifter::onPointerDown(MouseButton btn, const Offset2D& point)
     const Rect b = bounds();
     const Offset2D p = gearLocalPoint(*this, point);
     const float header = std::max(16.0f, b.h * 0.18f);
+    if (p.y < header || p.y > b.h) return;
     const float rowH = (b.h - header) / 3.0f;
     const int row = std::clamp(static_cast<int>((p.y - header) / rowH), 0, 2);
     changePart(row, p.x < b.w * 0.5f ? -1 : 1);
