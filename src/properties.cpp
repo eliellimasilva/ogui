@@ -3165,6 +3165,114 @@ std::vector<PropertyDef> speedometerProps() {
     };
 }
 
+std::vector<PropertyDef> gearWidgetBaseProps() {
+    return {
+        stringProp<GearWidgetBase>(
+            "label", [](const GearWidgetBase& w) { return w.label(); },
+            [](GearWidgetBase& w, const std::string& v) { w.setLabel(v); return true; },
+            "caption shown above the selector"),
+        colorProp<GearWidgetBase>(
+            "background", [](const GearWidgetBase& w) { return w.backgroundColor(); },
+            [](GearWidgetBase& w, const Color& c) { w.setBackgroundColor(c); return true; },
+            "selector panel background"),
+        colorProp<GearWidgetBase>(
+            "accent", [](const GearWidgetBase& w) { return w.accentColor(); },
+            [](GearWidgetBase& w, const Color& c) { w.setAccentColor(c); return true; },
+            "selected gear highlight"),
+        colorProp<GearWidgetBase>(
+            "color", [](const GearWidgetBase& w) { return w.textColor(); },
+            [](GearWidgetBase& w, const Color& c) { w.setTextColor(c); return true; },
+            "selector text colour"),
+        stringProp<GearWidgetBase>(
+            "font", [](const GearWidgetBase& w) { return w.fontFamily(); },
+            [](GearWidgetBase& w, const std::string& v) { w.setFontFamily(v); return true; },
+            "selector font family"),
+        numberProp<GearWidgetBase>(
+            "fontsize", [](const GearWidgetBase& w) { return static_cast<double>(w.fontSize()); },
+            [](GearWidgetBase& w, double v) { w.setFontSize(static_cast<int>(v)); return true; },
+            "selector font size"),
+    };
+}
+
+std::vector<PropertyDef> discreteGearProps() {
+    return {
+        numberProp<DiscreteGearWidget>(
+            "forwardgears", [](const DiscreteGearWidget& w) { return static_cast<double>(w.forwardGears()); },
+            [](DiscreteGearWidget& w, double v) { w.setForwardGears(static_cast<int>(v)); return true; },
+            "number of forward gears"),
+        boolProp<DiscreteGearWidget>(
+            "reverse", [](const DiscreteGearWidget& w) { return w.reverseEnabled(); },
+            [](DiscreteGearWidget& w, bool v) { w.setReverseEnabled(v); return true; },
+            "whether reverse is available"),
+        numberProp<DiscreteGearWidget>(
+            "gear", [](const DiscreteGearWidget& w) { return static_cast<double>(w.gear()); },
+            [](DiscreteGearWidget& w, double v) { w.setGear(static_cast<int>(v)); return true; },
+            "selected gear: -1 reverse, 0 neutral, 1..N forward"),
+    };
+}
+
+std::vector<PropertyDef> rangeSplitterProps() {
+    return {
+        stringProp<RangeSplitterShifter>(
+            "groups", [](const RangeSplitterShifter& w) {
+                std::string out;
+                for (const auto& item : w.groups()) { if (!out.empty()) out += ","; out += item; }
+                return out;
+            },
+            [](RangeSplitterShifter& w, const std::string& v) { w.setGroups(v); return true; },
+            "comma-separated range/group labels"),
+        numberProp<RangeSplitterShifter>(
+            "gearspergroup", [](const RangeSplitterShifter& w) { return static_cast<double>(w.gearsPerGroup()); },
+            [](RangeSplitterShifter& w, double v) { w.setGearsPerGroup(static_cast<int>(v)); return true; },
+            "gear count within each range"),
+        stringProp<RangeSplitterShifter>(
+            "splitoptions", [](const RangeSplitterShifter& w) {
+                std::string out;
+                for (const auto& item : w.splitOptions()) { if (!out.empty()) out += ","; out += item; }
+                return out;
+            },
+            [](RangeSplitterShifter& w, const std::string& v) { w.setSplitOptions(v); return true; },
+            "comma-separated splitter labels"),
+        numberProp<RangeSplitterShifter>(
+            "groupindex", [](const RangeSplitterShifter& w) { return static_cast<double>(w.groupIndex()); },
+            [](RangeSplitterShifter& w, double v) { w.setGroupIndex(static_cast<int>(v)); return true; },
+            "selected group index, zero based"),
+        numberProp<RangeSplitterShifter>(
+            "gearindex", [](const RangeSplitterShifter& w) { return static_cast<double>(w.gearIndex()); },
+            [](RangeSplitterShifter& w, double v) { w.setGearIndex(static_cast<int>(v)); return true; },
+            "selected gear within the group, one based"),
+        numberProp<RangeSplitterShifter>(
+            "splitterindex", [](const RangeSplitterShifter& w) { return static_cast<double>(w.splitterIndex()); },
+            [](RangeSplitterShifter& w, double v) { w.setSplitterIndex(static_cast<int>(v)); return true; },
+            "selected splitter index, zero based"),
+        stringProp<RangeSplitterShifter>(
+            "selection", [](const RangeSplitterShifter& w) { return w.selection(); },
+            [](RangeSplitterShifter&, const std::string&) { return false; },
+            "combined read-only selection label"),
+    };
+}
+
+std::vector<PropertyDef> automaticShifterProps() {
+    return {
+        stringProp<AutomaticShifter>(
+            "positions", [](const AutomaticShifter& w) {
+                std::string out;
+                for (const auto& item : w.positions()) { if (!out.empty()) out += ","; out += item; }
+                return out;
+            },
+            [](AutomaticShifter& w, const std::string& v) { w.setPositions(v); return true; },
+            "comma-separated selector positions, for example P,R,N,D"),
+        numberProp<AutomaticShifter>(
+            "positionindex", [](const AutomaticShifter& w) { return static_cast<double>(w.positionIndex()); },
+            [](AutomaticShifter& w, double v) { w.setPositionIndex(static_cast<int>(v)); return true; },
+            "selected position index, zero based"),
+        stringProp<AutomaticShifter>(
+            "position", [](const AutomaticShifter& w) { return w.position(); },
+            [](AutomaticShifter&, const std::string&) { return false; },
+            "current read-only transmission position"),
+    };
+}
+
 std::vector<PropertyDef> joystickProps() {
     return {
         numberProp<AnalogJoystick>(
@@ -3460,6 +3568,12 @@ void PropertyRegistry::loadBuiltins() {
     self.declare(typeid(SteeringWheel), typeid(Widget), steeringwheelProps());
     self.declare(typeid(Pedal), typeid(Widget), pedalProps());
     self.declare(typeid(Speedometer), typeid(Widget), speedometerProps());
+    self.declare(typeid(GearWidgetBase), typeid(Widget), gearWidgetBaseProps());
+    self.declare(typeid(DiscreteGearWidget), typeid(GearWidgetBase), discreteGearProps());
+    self.declare(typeid(HPatternShifter), typeid(DiscreteGearWidget), {});
+    self.declare(typeid(SequentialShifter), typeid(DiscreteGearWidget), {});
+    self.declare(typeid(RangeSplitterShifter), typeid(GearWidgetBase), rangeSplitterProps());
+    self.declare(typeid(AutomaticShifter), typeid(GearWidgetBase), automaticShifterProps());
     self.declare(typeid(AnalogJoystick), typeid(Widget), joystickProps());
 
     // 3D viewport.
