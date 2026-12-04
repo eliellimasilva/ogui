@@ -10,7 +10,7 @@
          fontSize="18" color="#e8d9a8"/>
 
   <joystick id="stick" x="60" y="120" width="220" height="220"
-            deadzone="0.12" autoCenter="true" returnSpeed="10"
+            deadzone="0.12" autoCenter="true" returnSpeed="10" area="false"
             baseColor="#1a1f26" thumbColor="#44dd88" ringColor="#3a4a5a"
             label="ESQUERDO"
             tooltip="Arraste o polegar para mover"/>
