@@ -574,6 +574,7 @@ reads, and the speedometer displays a number it is given.
 | `steeringwheel` | `angle` (degrees, negative = left), `maxAngle` (half of lock-to-lock, default 180; `max` is accepted as the same attribute), `autoCenter` (default true), `label`, `rimColor`, `hubColor`, `spokeColor`; drag the rim or use `Left`/`Right` (`Home` recentres) | — |
 | `pedal` | `label`, `value` (travel 0..1), `speed` (full presses per second, default 7), `plateColor`, `accent`, `housingColor` (`background` also fills the housing); hold the pointer or `Space`/`Enter` to press it | — |
 | `speedometer` | `value`, `min`, `max`, `redline` (value the red zone starts at; max = none), `unit` (default `km/h`), `label`, `needleColor`, `tickColor`, `dialColor` (`background` also fills the dial) | — |
+| `joystick` / `analogstick` | `x`, `y` (thumb position, -1..1), `deadzone` (radius that reads as centred), `autoCenter` (default true), `returnSpeed` (units/sec), `label`, `baseColor` (`background` also fills the well), `thumbColor`, `ringColor` (`border` also colours the ring) | — |
 
 `steeringwheel` turns by the shortest arc from where it is, so a drag across
 the ±180° seam does not spin the rim the long way round; a release eases it

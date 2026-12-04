@@ -3116,6 +3116,74 @@ std::vector<PropertyDef> speedometerProps() {
     };
 }
 
+std::vector<PropertyDef> joystickProps() {
+    return {
+        numberProp<AnalogJoystick>(
+            "x", [](const AnalogJoystick& j) { return static_cast<double>(j.x()); },
+            [](AnalogJoystick& j, double v) {
+                j.setX(static_cast<float>(v));
+                return true;
+            },
+            "horizontal position, -1..1"),
+        numberProp<AnalogJoystick>(
+            "y", [](const AnalogJoystick& j) { return static_cast<double>(j.y()); },
+            [](AnalogJoystick& j, double v) {
+                j.setY(static_cast<float>(v));
+                return true;
+            },
+            "vertical position, -1..1"),
+        numberProp<AnalogJoystick>(
+            "deadzone", [](const AnalogJoystick& j) { return static_cast<double>(j.deadzone()); },
+            [](AnalogJoystick& j, double v) {
+                j.setDeadzone(static_cast<float>(v));
+                return true;
+            },
+            "radius inside which the stick reads as centred"),
+        boolProp<AnalogJoystick>(
+            "autocenter", [](const AnalogJoystick& j) { return j.autoCenter(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setAutoCenter(v);
+                return true;
+            },
+            "spring back to centre on release"),
+        numberProp<AnalogJoystick>(
+            "returnspeed", [](const AnalogJoystick& j) { return static_cast<double>(j.returnSpeed()); },
+            [](AnalogJoystick& j, double v) {
+                j.setReturnSpeed(static_cast<float>(v));
+                return true;
+            },
+            "how fast the stick returns to centre, units/sec"),
+        stringProp<AnalogJoystick>(
+            "label", [](const AnalogJoystick& j) { return j.label(); },
+            [](AnalogJoystick& j, const std::string& v) {
+                j.setLabel(v);
+                return true;
+            },
+            "caption under the well"),
+        colorProp<AnalogJoystick>(
+            "basecolor", [](const AnalogJoystick& j) { return j.baseColor(); },
+            [](AnalogJoystick& j, const Color& c) {
+                j.setBaseColor(c);
+                return true;
+            },
+            "colour of the well (also `background`)"),
+        colorProp<AnalogJoystick>(
+            "thumbcolor", [](const AnalogJoystick& j) { return j.thumbColor(); },
+            [](AnalogJoystick& j, const Color& c) {
+                j.setThumbColor(c);
+                return true;
+            },
+            "colour of the thumb"),
+        colorProp<AnalogJoystick>(
+            "ringcolor", [](const AnalogJoystick& j) { return j.ringColor(); },
+            [](AnalogJoystick& j, const Color& c) {
+                j.setRingColor(c);
+                return true;
+            },
+            "colour of the outer ring"),
+    };
+}
+
 // ---- SceneView (3D viewport) ----------------------------------------------
 // Vectors travel as "x,y,z" -- the same spelling the XML attributes take --
 // so `ogui.set("view", "camera", "0,4,-8")` re-frames the shot at runtime.
@@ -3294,6 +3362,7 @@ void PropertyRegistry::loadBuiltins() {
     self.declare(typeid(SteeringWheel), typeid(Widget), steeringwheelProps());
     self.declare(typeid(Pedal), typeid(Widget), pedalProps());
     self.declare(typeid(Speedometer), typeid(Widget), speedometerProps());
+    self.declare(typeid(AnalogJoystick), typeid(Widget), joystickProps());
 
     // 3D viewport.
     self.declare(typeid(SceneView), typeid(Widget), sceneviewProps());

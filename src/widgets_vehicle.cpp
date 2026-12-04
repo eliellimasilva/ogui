@@ -406,4 +406,142 @@ void Speedometer::onDraw(Rasterizer& r) const {
     }
 }
 
+// ------------------------------------------------------------------
+// AnalogJoystick
+// ------------------------------------------------------------------
+AnalogJoystick::AnalogJoystick() = default;
+AnalogJoystick::~AnalogJoystick() = default;
+
+void AnalogJoystick::setX(float v) {
+    m_x = std::clamp(v, -1.0f, 1.0f);
+}
+
+void AnalogJoystick::setY(float v) {
+    m_y = std::clamp(v, -1.0f, 1.0f);
+}
+
+float AnalogJoystick::valueX() const {
+    if (std::fabs(m_x) < m_deadzone) return 0.0f;
+    return m_x;
+}
+
+float AnalogJoystick::valueY() const {
+    if (std::fabs(m_y) < m_deadzone) return 0.0f;
+    return m_y;
+}
+
+Offset2D AnalogJoystick::centre() const {
+    const Rect b = bounds();
+    return Offset2D{b.x + b.w * 0.5f, b.y + b.h * 0.5f};
+}
+
+float AnalogJoystick::radius() const {
+    const Rect b = bounds();
+    const float r = std::min(b.w, b.h) * 0.5f - 6.0f;
+    return r > 4.0f ? r : 4.0f;
+}
+
+void AnalogJoystick::commit(float x, float y) {
+    // Clamp to the unit circle.
+    const float len = std::hypot(x, y);
+    if (len > 1.0f) { x /= len; y /= len; }
+    x = std::clamp(x, -1.0f, 1.0f);
+    y = std::clamp(y, -1.0f, 1.0f);
+    if (x == m_x && y == m_y) return;
+    m_x = x;
+    m_y = y;
+    if (m_onChanged) m_onChanged(valueX(), valueY());
+    announceChange();
+    if (Kernel* k = kernel()) k->invalidate();
+}
+
+void AnalogJoystick::onTick(float dt) {
+    Widget::onTick(dt);
+    if (m_dragging || !m_autoCenter) return;
+    if (m_x == 0.0f && m_y == 0.0f) return;
+    const float step = m_returnSpeed * dt;
+    float nx = m_x, ny = m_y;
+    const float len = std::hypot(nx, ny);
+    if (len <= step) { nx = 0.0f; ny = 0.0f; }
+    else { nx -= nx / len * step; ny -= ny / len * step; }
+    if (std::fabs(nx) < 0.001f) nx = 0.0f;
+    if (std::fabs(ny) < 0.001f) ny = 0.0f;
+    commit(nx, ny);
+}
+
+void AnalogJoystick::onPointerDown(MouseButton btn, const Offset2D& p) {
+    if (btn != Mouse_Left) return;
+    m_dragging = true;
+    onPointerMove(p);
+    if (Kernel* k = kernel()) k->invalidate();
+}
+
+void AnalogJoystick::onPointerMove(const Offset2D& p) {
+    if (!m_dragging) return;
+    const Offset2D o = absoluteOrigin();
+    const Rect b = bounds();
+    const float cx = o.x + b.w * 0.5f;
+    const float cy = o.y + b.h * 0.5f;
+    const float r = radius();
+    const float dx = p.x - cx;
+    const float dy = p.y - cy;
+    commit(dx / r, dy / r);
+}
+
+void AnalogJoystick::onPointerUp(MouseButton) {
+    m_dragging = false;
+    if (!m_autoCenter) {
+        if (Kernel* k = kernel()) k->invalidate();
+        return;
+    }
+    // Spring back handled by onTick; nudge invalidation.
+    if (Kernel* k = kernel()) k->invalidate();
+}
+
+void AnalogJoystick::onKeyDown(KeyCode key, uint32_t) {
+    const float step = 0.1f;
+    switch (key) {
+        case Key_Left:  commit(m_x - step, m_y); break;
+        case Key_Right: commit(m_x + step, m_y); break;
+        case Key_Up:    commit(m_x, m_y - step); break;
+        case Key_Down:  commit(m_x, m_y + step); break;
+        case Key_Home:  commit(0.0f, 0.0f); break;
+        default: break;
+    }
+}
+
+void AnalogJoystick::onKeyUp(KeyCode) {}
+
+void AnalogJoystick::onDraw(Rasterizer& r) const {
+    if (!m_style.isVisible) return;
+    const Rect b = bounds();
+    if (b.w <= 4.0f || b.h <= 4.0f) return;
+    const Offset2D c = centre();
+    const float rad = radius();
+
+    // Base well.
+    drawDisc(r, c.x, c.y, rad + 4.0f, m_baseColor);
+    drawRing(r, c.x, c.y, rad, 2.0f, m_ringColor);
+
+    // Crosshair.
+    r.drawLine({c.x - rad, c.y}, {c.x + rad, c.y}, withAlpha(m_ringColor, 90), 1.0f);
+    r.drawLine({c.x, c.y - rad}, {c.x, c.y + rad}, withAlpha(m_ringColor, 90), 1.0f);
+
+    // Thumb.
+    const float tx = c.x + m_x * rad;
+    const float ty = c.y + m_y * rad;
+    const float tr = std::max(6.0f, rad * 0.22f);
+    drawDisc(r, tx, ty, tr, m_thumbColor);
+    drawDisc(r, tx, ty, tr * 0.55f, shade(m_thumbColor, 1.35f));
+
+    if (!m_label.empty()) {
+        r.drawText(m_label.c_str(), c.x, c.y + rad + 6.0f + m_fontSize * 0.5f,
+                   m_fontSize, m_fontFam, m_textColor, Align::Center,
+                   VertAlign::Middle);
+    }
+    if (isFocused()) {
+        r.drawRoundedRect(b, withAlpha(palette().focus, 60), 6.0f);
+    }
+}
+
 }  // namespace ogui

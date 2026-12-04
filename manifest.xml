@@ -14,6 +14,7 @@
   <screen title="Game"       path="layouts/layout_game.xml"/>
   <screen title="Cockpit"    path="layouts/layout_cockpit.xml"/>
   <screen title="3D"         path="layouts/layout_scene3d.xml"/>
+  <screen title="Joystick"   path="layouts/layout_joystick.xml"/>
   <screen title="Script"     path="layouts/layout_script.xml"/>
   <screen title="Design"     path="layouts/layout_design.xml"/>
   <screen title="Form"       path="layouts/layout_form.xml"/>

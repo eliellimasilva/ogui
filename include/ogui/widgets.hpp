@@ -11,6 +11,7 @@
 #include <string>
 #include <map>
 #include <functional>
+#include <algorithm>
 
 namespace ogui {
 
@@ -3041,6 +3042,90 @@ private:
     Color m_tickColor{ogui::hexColor("#b9b9b9")};
     Color m_needleColor{ogui::hexColor("#e0612a")};
     Color m_textColor{ogui::palette().white};
+};
+
+// ------------------------------------------------------------------
+// AnalogJoystick: a two-axis thumbstick. The thumb is dragged inside a
+// circular well and reports its position as x/y in -1..1; on release it
+// springs back to centre (when autoCenter is on). Meant for virtual
+// gamepad controls on touch screens, but it answers to the mouse too.
+// ------------------------------------------------------------------
+class AnalogJoystick : public Widget {
+public:
+    bool focusableByDefault() const override { return true; }
+
+    using AxisCallback = std::function<void(float, float)>;
+
+    AnalogJoystick();
+    virtual ~AnalogJoystick() override;
+
+    // Thumb position, clamped to the unit circle (-1..1 in both axes).
+    void setX(float v);
+    void setY(float v);
+    float x() const { return m_x; }
+    float y() const { return m_y; }
+    // Report the raw thumb position, or the dead-zone-clamped value when a
+    // dead zone is set (values inside it read as 0).
+    float valueX() const;
+    float valueY() const;
+
+    void setDeadzone(float dz) { m_deadzone = std::clamp(dz, 0.0f, 0.95f); }
+    float deadzone() const { return m_deadzone; }
+    void setAutoCenter(bool on) { m_autoCenter = on; }
+    bool autoCenter() const { return m_autoCenter; }
+    void setReturnSpeed(float unitsPerSecond) {
+        m_returnSpeed = unitsPerSecond > 0.0f ? unitsPerSecond : 8.0f;
+    }
+    float returnSpeed() const { return m_returnSpeed; }
+
+    void setLabel(const std::string& l) { m_label = l; }
+    const std::string& label() const { return m_label; }
+    void setBaseColor(const Color& c) { m_baseColor = c; }
+    Color baseColor() const { return m_baseColor; }
+    void setThumbColor(const Color& c) { m_thumbColor = c; }
+    Color thumbColor() const { return m_thumbColor; }
+    void setRingColor(const Color& c) { m_ringColor = c; }
+    Color ringColor() const { return m_ringColor; }
+    void setTextColor(const Color& c) { m_textColor = c; }
+    Color textColor() const { return m_textColor; }
+    void setFontFamily(const std::string& f) { m_fontFam = f; }
+    const std::string& fontFamily() const { return m_fontFam; }
+    void setFontSize(int s) { m_fontSize = s; }
+    int fontSize() const { return m_fontSize; }
+
+    void setOnChanged(AxisCallback cb) { m_onChanged = std::move(cb); }
+
+    virtual void onTick(float dt) override;
+    virtual void onPointerDown(MouseButton btn, const Offset2D& p) override;
+    virtual void onPointerUp(MouseButton btn) override;
+    virtual void onPointerMove(const Offset2D& p) override;
+    virtual void onKeyDown(KeyCode key, uint32_t mods) override;
+    virtual void onKeyUp(KeyCode key) override;
+    virtual void onDraw(Rasterizer& r) const override;
+    virtual bool isAnimating() const override {
+        return m_dragging || m_x != 0.0f || m_y != 0.0f || Widget::isAnimating();
+    }
+
+private:
+    void commit(float x, float y);   // clamp + store + notify
+    Offset2D centre() const;        // hub centre, parent space
+    float radius() const;            // travel radius in pixels
+
+    float m_x = 0.0f;
+    float m_y = 0.0f;
+    float m_deadzone = 0.0f;
+    bool m_autoCenter = true;
+    float m_returnSpeed = 8.0f;
+    bool m_dragging = false;
+
+    std::string m_label;
+    std::string m_fontFam = "sans";
+    int m_fontSize = 12;
+    Color m_baseColor{ogui::hexColor("#1a1a1a")};
+    Color m_thumbColor{ogui::palette().accent};
+    Color m_ringColor{ogui::palette().borderStrong};
+    Color m_textColor{ogui::palette().text};
+    AxisCallback m_onChanged;
 };
 
 // ------------------------------------------------------------------

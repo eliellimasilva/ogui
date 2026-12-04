@@ -1206,6 +1206,23 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
             sm->setFontFamily(st.fontFamily); sm->setFontSize(st.fontSize);
             sm->setTextColor(st.textColor);
         }
+    } else if (auto* js = dynamic_cast<AnalogJoystick*>(w.get())) {
+        if (const std::string* v = get("x")) { float x = 0.0f; toFloat(*v, x); js->setX(x); }
+        if (const std::string* v = get("y")) { float y = 0.0f; toFloat(*v, y); js->setY(y); }
+        if (const std::string* v = get("deadzone")) { float dz = 0.0f; toFloat(*v, dz); js->setDeadzone(dz); }
+        if (const std::string* v = get("autocenter")) js->setAutoCenter(toBool(*v));
+        if (const std::string* v = get("returnspeed")) { float s = 8.0f; toFloat(*v, s); js->setReturnSpeed(s); }
+        if (const std::string* v = get("label")) js->setLabel(*v);
+        if (const std::string* v = get("basecolor")) js->setBaseColor(colorOf(*v));
+        if (const std::string* v = get("background")) js->setBaseColor(colorOf(*v));
+        if (const std::string* v = get("thumbcolor")) js->setThumbColor(colorOf(*v));
+        if (const std::string* v = get("ringcolor")) js->setRingColor(colorOf(*v));
+        if (const std::string* v = get("border")) js->setRingColor(colorOf(*v));
+        if (hasStyle) {
+            js->setFontFamily(st.fontFamily); js->setFontSize(st.fontSize);
+            js->setTextColor(st.textColor);
+            js->setBaseColor(st.backgroundColor);
+        }
     } else if (auto* mn = dynamic_cast<Menu*>(w.get())) {
         if (const std::string* v = get("label")) mn->setLabel(*v);
         if (const std::string* v = get("text")) mn->setLabel(*v);
