@@ -1156,6 +1156,19 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
         if (const std::string* v = get("max")) { int n = 60; toInt(*v, n); sl->setMaxSamples(n); }
         if (const std::string* v = get("color")) sl->setLineColor(colorOf(*v));
         if (const std::string* v = get("background")) sl->setBgColor(colorOf(*v));
+    } else if (auto* gearBase = dynamic_cast<GearWidgetBase*>(w.get())) {
+        if (const std::string* v = get("label")) gearBase->setLabel(*v);
+        if (const std::string* v = get("background")) gearBase->setBackgroundColor(colorOf(*v));
+        if (const std::string* v = get("accent")) gearBase->setAccentColor(colorOf(*v));
+        if (const std::string* v = get("color")) gearBase->setTextColor(colorOf(*v));
+        if (const std::string* v = get("font")) gearBase->setFontFamily(*v);
+        if (const std::string* v = get("fontsize")) { int n = 14; toInt(*v, n); gearBase->setFontSize(n); }
+        if (hasStyle) {
+            gearBase->setBackgroundColor(st.backgroundColor);
+            gearBase->setTextColor(st.textColor);
+            gearBase->setFontFamily(st.fontFamily);
+            gearBase->setFontSize(st.fontSize);
+        }
     } else if (auto* sw = dynamic_cast<SteeringWheel*>(w.get())) {
         // maxAngle first: authoring both must not clamp the authored angle
         // against the default lock-to-lock. `max` is the same attribute under
@@ -1213,6 +1226,24 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
             sm->setFontFamily(st.fontFamily); sm->setFontSize(st.fontSize);
             sm->setTextColor(st.textColor);
         }
+    } else if (auto* hp = dynamic_cast<HPatternShifter*>(w.get())) {
+        if (const std::string* v = get("forwardgears")) { int n = 6; toInt(*v, n); hp->setForwardGears(n); }
+        if (const std::string* v = get("reverse")) hp->setReverseEnabled(toBool(*v));
+        if (const std::string* v = get("gear")) { int n = 0; toInt(*v, n); hp->setGear(n); }
+    } else if (auto* sq = dynamic_cast<SequentialShifter*>(w.get())) {
+        if (const std::string* v = get("forwardgears")) { int n = 6; toInt(*v, n); sq->setForwardGears(n); }
+        if (const std::string* v = get("reverse")) sq->setReverseEnabled(toBool(*v));
+        if (const std::string* v = get("gear")) { int n = 0; toInt(*v, n); sq->setGear(n); }
+    } else if (auto* rs = dynamic_cast<RangeSplitterShifter*>(w.get())) {
+        if (const std::string* v = get("groups")) rs->setGroups(*v);
+        if (const std::string* v = get("gearspergroup")) { int n = 4; toInt(*v, n); rs->setGearsPerGroup(n); }
+        if (const std::string* v = get("splitoptions")) rs->setSplitOptions(*v);
+        if (const std::string* v = get("groupindex")) { int n = 0; toInt(*v, n); rs->setGroupIndex(n); }
+        if (const std::string* v = get("gearindex")) { int n = 1; toInt(*v, n); rs->setGearIndex(n); }
+        if (const std::string* v = get("splitterindex")) { int n = 0; toInt(*v, n); rs->setSplitterIndex(n); }
+    } else if (auto* au = dynamic_cast<AutomaticShifter*>(w.get())) {
+        if (const std::string* v = get("positions")) au->setPositions(*v);
+        if (const std::string* v = get("positionindex")) { int n = 2; toInt(*v, n); au->setPositionIndex(n); }
     } else if (auto* js = dynamic_cast<AnalogJoystick*>(w.get())) {
         if (const std::string* v = get("valuex")) { float x = 0.0f; toFloat(*v, x); js->setX(x); }
         if (const std::string* v = get("valuey")) { float y = 0.0f; toFloat(*v, y); js->setY(y); }
