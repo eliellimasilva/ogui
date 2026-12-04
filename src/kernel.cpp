@@ -811,12 +811,9 @@ void Kernel::eachWidget(const std::function<void(Widget*)>& fn) const {
 }
 
 // ---- input ----------------------------------------------------------------
-// Widgets speak one pointer: a position, a button, press and release edges.
-// A touch host speaks a list of fingers, so the list is folded into that
-// pointer here and nowhere else: hit-testing, capture, click chaining and the
-// Lua input queries then work under a finger without any widget having to know
-// what a finger is, and a second finger cannot steal the drag the first one
-// owns.
+// The legacy mouse/single-touch path speaks one pointer. InputState keeps
+// the complete touch list as well; Kernel::update routes additional fingers to
+// independent captures when multiple controls are operated simultaneously.
 void Kernel::applyTouchStream() {
     const float rawX = m_input.mouseX;
     const float rawY = m_input.mouseY;
