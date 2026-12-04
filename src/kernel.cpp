@@ -549,6 +549,8 @@ void Kernel::dropPointerState() {
     m_holdArmed = false;
     m_pinchWidget = nullptr;
     m_pinchPrevDist = 0.0f;
+    for (auto& slot : m_touchCaptures) slot = TouchCapture{};
+    m_multiTouchActive = false;
     m_tipTarget = nullptr;
     m_tipTimer = 0.0f;
 }
@@ -564,6 +566,11 @@ void Kernel::forgetWidget(Widget* w) {
     if (m_hovered == w) m_hovered = nullptr;
     if (m_captured == w) m_captured = nullptr;
     if (m_pressed == w) m_pressed = nullptr;
+    for (auto& slot : m_touchCaptures) {
+        if (slot.captured == w) slot.captured = nullptr;
+        if (slot.pressed == w) slot.pressed = nullptr;
+        if (!slot.captured && !slot.pressed) slot = TouchCapture{};
+    }
     if (m_clickTarget == w) m_clickTarget = nullptr;
     if (m_panTarget == w) { m_panTarget = nullptr; m_panActive = false; }
     if (m_flingWidget == w) m_flingWidget = nullptr;
