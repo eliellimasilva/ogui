@@ -555,8 +555,10 @@ void AnalogJoystick::onDraw(Rasterizer& r) const {
                    m_fontSize, m_fontFam, m_textColor, Align::Center,
                    VertAlign::Middle);
     }
+    // Focus remains visible without painting the entire occupied rectangle.
+    // A translucent fill resembles a debug hit-area overlay in normal use.
     if (isFocused()) {
-        r.drawRoundedRect(b, withAlpha(palette().focus, 60), 6.0f);
+        r.drawRectBorder(b, palette().focus, 2.0f, 6.0f);
     }
 }
 
