@@ -193,7 +193,9 @@ void HPatternShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     const float contentY = p.y - header;
     const float contentH = b.h - header - footer;
     if (contentY >= contentH) { selectGear(0); return; }
-    const int rows = std::max(1, (m_forwardGears + 1) / 2);
+    // The first row also contains reverse, so an even forward-gear
+    // count needs one final single-cell row (for example R/1, 2/3, ... 8).
+    const int rows = std::max(1, (m_forwardGears + 2) / 2);
     const int row = std::clamp(static_cast<int>(contentY / (contentH / rows)), 0, rows - 1);
     const int col = p.x < b.w * 0.5f ? 0 : 1;
     if (row == 0 && col == 0) {
