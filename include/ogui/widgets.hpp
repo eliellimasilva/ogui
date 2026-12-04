@@ -2930,7 +2930,7 @@ private:
     Color m_rimColor{ogui::hexColor("#2b2b2b")};
     Color m_spokeColor{ogui::hexColor("#8a8a8a")};
     Color m_hubColor{ogui::hexColor("#3c3c3c")};
-    bool m_showArea = true;
+    bool m_showArea = false;
     Color m_textColor{ogui::palette().text};
     AngleCallback m_onChanged;
 };
