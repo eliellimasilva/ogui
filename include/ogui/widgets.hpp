@@ -3098,13 +3098,14 @@ class DiscreteGearWidget : public GearWidgetBase {
 public:
     void setForwardGears(int count);
     int forwardGears() const { return m_forwardGears; }
-    void setReverseEnabled(bool enabled) { m_reverseEnabled = enabled; }
+    void setReverseEnabled(bool enabled);
     bool reverseEnabled() const { return m_reverseEnabled; }
     void setGear(int value);
     int gear() const { return m_gear; } // -1 reverse, 0 neutral, 1..N forward
     std::string gearText() const;
 
 protected:
+    void selectGear(int value);
     void shiftBy(int delta);
     int m_forwardGears = 6;
     int m_gear = 0;
@@ -3166,6 +3167,7 @@ public:
     void onDraw(Rasterizer& r) const override;
 
 private:
+    void selectPosition(int value);
     std::vector<std::string> m_positions{"P", "R", "N", "D"};
     int m_positionIndex = 2;
 };
