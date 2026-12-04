@@ -3119,14 +3119,14 @@ std::vector<PropertyDef> speedometerProps() {
 std::vector<PropertyDef> joystickProps() {
     return {
         numberProp<AnalogJoystick>(
-            "x", [](const AnalogJoystick& j) { return static_cast<double>(j.x()); },
+            "valuex", [](const AnalogJoystick& j) { return static_cast<double>(j.x()); },
             [](AnalogJoystick& j, double v) {
                 j.setX(static_cast<float>(v));
                 return true;
             },
             "horizontal position, -1..1"),
         numberProp<AnalogJoystick>(
-            "y", [](const AnalogJoystick& j) { return static_cast<double>(j.y()); },
+            "valuey", [](const AnalogJoystick& j) { return static_cast<double>(j.y()); },
             [](AnalogJoystick& j, double v) {
                 j.setY(static_cast<float>(v));
                 return true;

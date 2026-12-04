@@ -39,19 +39,14 @@
              right="x/y em -1..1" size="13"/>
 
   <script>
-function ogui_on_load()
-  ogui.set("stick", "x", "0")
-  ogui.set("stick", "y", "0")
-end
-
 function ogui_on_update(t, dt)
-  local x = tonumber(ogui.get("stick", "x")) or 0
-  local y = tonumber(ogui.get("stick", "y")) or 0
+  local x = tonumber(ogui.get("stick", "valuex")) or 0
+  local y = tonumber(ogui.get("stick", "valuey")) or 0
   ogui.set("vx", "text", string.format("%.2f", x))
   ogui.set("vy", "text", string.format("%.2f", y))
   ogui.set("vm", "text", string.format("%.2f", math.sqrt(x*x + y*y)))
   local ac = ogui.get("ac", "checked")
-  ogui.set("stick", "autocenter", ac == "true" and "true" or "false")
+  ogui.set("stick", "autocenter", tostring(ac))
 end
   </script>
 </screen>

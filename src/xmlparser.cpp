@@ -1207,8 +1207,8 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
             sm->setTextColor(st.textColor);
         }
     } else if (auto* js = dynamic_cast<AnalogJoystick*>(w.get())) {
-        if (const std::string* v = get("x")) { float x = 0.0f; toFloat(*v, x); js->setX(x); }
-        if (const std::string* v = get("y")) { float y = 0.0f; toFloat(*v, y); js->setY(y); }
+        if (const std::string* v = get("valuex")) { float x = 0.0f; toFloat(*v, x); js->setX(x); }
+        if (const std::string* v = get("valuey")) { float y = 0.0f; toFloat(*v, y); js->setY(y); }
         if (const std::string* v = get("deadzone")) { float dz = 0.0f; toFloat(*v, dz); js->setDeadzone(dz); }
         if (const std::string* v = get("autocenter")) js->setAutoCenter(toBool(*v));
         if (const std::string* v = get("returnspeed")) { float s = 8.0f; toFloat(*v, s); js->setReturnSpeed(s); }
