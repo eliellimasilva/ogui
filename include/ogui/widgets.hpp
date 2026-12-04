@@ -3140,7 +3140,7 @@ private:
     Color m_thumbColor{ogui::palette().accent};
     Color m_ringColor{ogui::palette().borderStrong};
     Color m_textColor{ogui::palette().text};
-    bool m_showArea = true;
+    bool m_showArea = false;
     AxisCallback m_onChanged;
 };
 
