@@ -265,12 +265,14 @@ void testGearboxWidgets() {
         CHECK(range->splitterIndex() == 2);
         CHECK(range->selection() == "B4H");
         CHECK(widgetProperty(*range, "selection") == "B4H");
+        CHECK(!setWidgetProperty(*range, "selection", "A1L"));
     }
     if (automatic) {
         CHECK(automatic->positions().size() == 5);
         CHECK(automatic->positionIndex() == 3);
         CHECK(automatic->position() == "D");
         CHECK(widgetProperty(*automatic, "position") == "D");
+        CHECK(!setWidgetProperty(*automatic, "position", "R"));
     }
 }
 
