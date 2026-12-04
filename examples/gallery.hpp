@@ -63,6 +63,10 @@ inline std::vector<std::pair<std::string, std::string>> manifest(
         {"Selecao",    "layouts/layout_selection.xml"},
         {"Dados",      "layouts/layout_data.xml"},
         {"Containers", "layouts/layout_containers.xml"},
+        {"H-Pattern", "layouts/layout_gear_hpattern.xml"},
+        {"Sequential", "layouts/layout_gear_sequential.xml"},
+        {"Range/Splitter", "layouts/layout_gear_rangesplitter.xml"},
+        {"Automatic", "layouts/layout_gear_automatic.xml"},
     };
 }
 
