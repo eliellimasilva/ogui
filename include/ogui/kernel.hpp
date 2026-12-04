@@ -46,9 +46,9 @@ struct InputState {
 
     // Every pointer on the screen right now, in the order the host reports
     // them; a host without touch leaves touchCount at 0 and drives the mouse
-    // fields, which is what a desktop does. The kernel folds this list into
-    // the one pointer widgets see, so a widget does not have to know that
-    // touch exists.
+    // fields, which is what a desktop does. The first touch uses the legacy
+    // pointer path; additional touches can hold independent widget captures
+    // for simultaneous direct-manipulation controls.
     TouchPoint touches[kMaxTouchPoints] = {};
     int touchCount = 0;
     // The system took the pointers away (Android's ACTION_CANCEL, a gesture the
