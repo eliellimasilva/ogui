@@ -1211,6 +1211,109 @@ void Kernel::update() {
     // inside it, and a press anywhere else closes it (and is swallowed).
     Widget* popupHit = m_popup ? popupHitTest(p) : nullptr;
 
+    // When a second finger arrives, preserve the primary pointer's existing
+    // capture and route every finger independently. This is intentionally
+    // separate from pinch/pan: cockpit controls need two simultaneous drags.
+    const bool multiTouch = m_input.touchCount > 1 || m_multiTouchActive;
+    if (multiTouch) {
+        m_multiTouchActive = m_input.touchCount > 1;
+        const int n = std::clamp(m_input.touchCount, 0,
+                                 InputState::kMaxTouchPoints);
+
+        // Seed the first finger from the legacy single-pointer capture. It
+        // already received onPointerDown before the second finger arrived.
+        bool hasCapture = false;
+        for (const auto& slot : m_touchCaptures) if (slot.used) hasCapture = true;
+        if (!hasCapture && m_touchDown && m_touchPrimary >= 0) {
+            for (int i = 0; i < n; ++i) {
+                if (m_input.touches[i].id != m_touchPrimary) continue;
+                auto& slot = m_touchCaptures[0];
+                slot.used = true;
+                slot.id = m_touchPrimary;
+                slot.captured = m_captured;
+                slot.pressed = m_pressed;
+                slot.x = m_input.touches[i].x / sc - safe.x;
+                slot.y = m_input.touches[i].y / sc - safe.y;
+                break;
+            }
+        }
+
+        // Start new captures and move all active fingers. A capture remains
+        // attached to its original widget even after the finger leaves bounds.
+        for (int i = 0; i < n; ++i) {
+            const auto& touch = m_input.touches[i];
+            const float tx = touch.x / sc - safe.x;
+            const float ty = touch.y / sc - safe.y;
+            TouchCapture* slot = nullptr;
+            for (auto& candidate : m_touchCaptures)
+                if (candidate.used && candidate.id == touch.id) {
+                    slot = &candidate;
+                    break;
+                }
+            if (!slot) {
+                for (auto& candidate : m_touchCaptures)
+                    if (!candidate.used) { slot = &candidate; break; }
+                if (!slot) continue;
+                slot->used = true;
+                slot->id = touch.id;
+                slot->x = tx;
+                slot->y = ty;
+                Widget* target = m_popup ? popupHitTest({tx, ty})
+                                         : hitTestTree(screen->widgets, {tx, ty});
+                if (m_popup && !target) {
+                    closePopup();
+                    target = nullptr;
+                }
+                slot->captured = target;
+                slot->pressed = target;
+                if (target) {
+                    setFocus(*this, m_focus, target);
+                    target->onPointerDown(Mouse_Left, {tx, ty});
+                }
+            } else if (slot->captured) {
+                slot->captured->onPointerMove({tx, ty});
+            }
+            slot->x = tx;
+            slot->y = ty;
+        }
+
+        // Release fingers that disappeared. Cancellation releases controls
+        // without synthesizing a click.
+        for (auto& slot : m_touchCaptures) {
+            if (!slot.used) continue;
+            bool present = false;
+            for (int i = 0; i < n; ++i)
+                if (m_input.touches[i].id == slot.id) { present = true; break; }
+            if (present) continue;
+            if (slot.captured) slot.captured->onPointerUp(Mouse_Left);
+            if (!m_input.touchCancelled && slot.pressed &&
+                slot.pressed == hitTestTree(screen->widgets, {slot.x, slot.y}))
+                clickWidget(slot.pressed, {slot.x, slot.y});
+            slot = TouchCapture{};
+        }
+
+        // Hand a surviving finger back to the original one-pointer machinery
+        // when only one remains; this preserves its pan/long-press behaviour.
+        m_captured = m_pressed = nullptr;
+        if (n == 1) {
+            for (auto& slot : m_touchCaptures) {
+                if (!slot.used || slot.id != m_input.touches[0].id) continue;
+                m_captured = slot.captured;
+                m_pressed = slot.pressed;
+                m_touchPrimary = slot.id;
+                break;
+            }
+            m_multiTouchActive = false;
+        } else if (n == 0) {
+            m_prevDown = false;
+            m_touchDown = false;
+            m_touchParked = true;
+            m_touchPrimary = -1;
+            m_touchCancelled = false;
+            m_multiTouchActive = false;
+        }
+    }
+
     // Tooltip hover timing: restart when the pointer changes widget or moves
     // at all; otherwise accumulate the input clock (host-provided, testable).
     const bool moved = (m_input.mouseX != m_tipMouseX || m_input.mouseY != m_tipMouseY);
@@ -1232,6 +1335,7 @@ void Kernel::update() {
     else m_tipFade = std::max(0.0f, m_tipFade - dt * 6.0f);
     if (m_tipFade != prevFade) m_dirty = true;
 
+    if (!multiTouch) {
     if (pressedEdge) {
         // Multi-click: same button, same spot (6px) inside 0.5s counts up.
         const bool chained = btn == m_lastClickBtn &&
@@ -1321,6 +1425,7 @@ void Kernel::update() {
         m_pressed = nullptr;
         m_pressButton = -1;
     }
+    } // !multiTouch
 
     // Characters go to the focused widget; edges only (host clears lastChar).
     if (m_input.lastChar && m_input.lastChar != m_prevChar) {
