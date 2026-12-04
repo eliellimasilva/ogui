@@ -54,6 +54,30 @@ void drawDisc(Rasterizer& r, float cx, float cy, float radius, const Color& col)
                       col, radius);
 }
 
+ // Tapered structural spoke for the tractor-style steering wheel.
+void drawSpoke(Rasterizer& r, float cx, float cy, float angleDeg,
+               float innerRadius, float outerRadius, float innerWidth,
+               float outerWidth, const Color& col, const Color& highlight) {
+    const float a = degToRad(angleDeg);
+    const float ux = std::cos(a), uy = std::sin(a);
+    const float px = -uy, py = ux;
+    const Offset2D il{cx + ux * innerRadius + px * innerWidth * 0.5f,
+                      cy + uy * innerRadius + py * innerWidth * 0.5f};
+    const Offset2D ir{cx + ux * innerRadius - px * innerWidth * 0.5f,
+                      cy + uy * innerRadius - py * innerWidth * 0.5f};
+    const Offset2D ol{cx + ux * outerRadius + px * outerWidth * 0.5f,
+                      cy + uy * outerRadius + py * outerWidth * 0.5f};
+    const Offset2D or_{cx + ux * outerRadius - px * outerWidth * 0.5f,
+                       cy + uy * outerRadius - py * outerWidth * 0.5f};
+    r.drawTriangle(il, ol, or_, col);
+    r.drawTriangle(il, or_, ir, col);
+    const Offset2D h0{cx + ux * (innerRadius + 3.0f) + px * innerWidth * 0.18f,
+                      cy + uy * (innerRadius + 3.0f) + py * innerWidth * 0.18f};
+    const Offset2D h1{cx + ux * (outerRadius - 3.0f) + px * outerWidth * 0.18f,
+                      cy + uy * (outerRadius - 3.0f) + py * outerWidth * 0.18f};
+    r.drawLine(h0, h1, highlight, std::max(1.0f, outerWidth * 0.10f));
+}
+
 }  // namespace
 
 // ------------------------------------------------------------------
@@ -146,47 +170,70 @@ void SteeringWheel::onDraw(Rasterizer& r) const {
     const float radius = std::min(b.w, b.h) * 0.5f - 4.0f;
     if (radius <= 3.0f) return;
 
-    const float rim = std::max(5.0f, radius * 0.12f);
-    // Occupied area visualisation (optional): the bounding box the wheel
-    // occupies. The rim (the border that defines the component's limits)
-    // and the rest of the wheel are always drawn.
+    // Lightweight modern tractor wheel: thick rubber rim, molded spokes,
+    // layered hub and a clear rotation index. All parts rotate together.
+    const float rim = std::max(7.0f, radius * 0.17f);
+    const float rimRadius = radius - rim * 0.52f;
+
+    // Optional occupied-area/debug visualization.
     if (m_showArea) {
         r.drawRect(b, withAlpha(m_rimColor, 150));
         r.drawRectBorder(b, m_rimColor, 2.0f, 0.0f);
     }
-    drawRing(r, c.x, c.y, radius - rim * 0.5f, rim, m_rimColor);
 
-    // Three spokes: right, down and left, all carried by the wheel angle.
-    const float hubR = radius * 0.26f;
-    const float spokeEnd = radius - rim * 1.1f;
-    const float spokeWidth = std::max(4.0f, rim * 0.55f);
-    for (float s : {0.0f, 90.0f, 180.0f}) {
-        const float a = degToRad(m_angle + s);
-        r.drawLine({c.x + std::cos(a) * hubR * 0.7f,
-                    c.y + std::sin(a) * hubR * 0.7f},
-                   {c.x + std::cos(a) * spokeEnd,
-                    c.y + std::sin(a) * spokeEnd},
-                   m_spokeColor, spokeWidth);
+    // Rubber grip with subtle inner and outer edge highlights.
+    drawRing(r, c.x, c.y, rimRadius, rim, m_rimColor);
+    drawRing(r, c.x, c.y, rimRadius - rim * 0.30f,
+             std::max(1.0f, rim * 0.10f), shade(m_rimColor, 1.55f));
+    drawRing(r, c.x, c.y, rimRadius + rim * 0.34f,
+             std::max(1.0f, rim * 0.07f), shade(m_rimColor, 0.62f));
+
+    const float hubR = radius * 0.29f;
+    const float spokeStart = hubR * 0.70f;
+    const float spokeEnd = rimRadius - rim * 0.62f;
+    const float spokeBase = std::max(7.0f, radius * 0.17f);
+    const float spokeTip = std::max(4.0f, radius * 0.095f);
+
+    for (float offset : {0.0f, 90.0f, 180.0f}) {
+        drawSpoke(r, c.x, c.y, m_angle + offset, spokeStart, spokeEnd,
+                  spokeBase, spokeTip, m_spokeColor,
+                  shade(m_spokeColor, 1.35f));
     }
 
+    // Raised centre and shallow inset suggest a molded horn button.
+    drawDisc(r, c.x, c.y, hubR * 1.10f, shade(m_hubColor, 0.58f));
     drawDisc(r, c.x, c.y, hubR, m_hubColor);
-    drawDisc(r, c.x, c.y, hubR * 0.55f, shade(m_hubColor, 0.72f));
+    drawRing(r, c.x, c.y, hubR * 0.82f,
+             std::max(1.0f, radius * 0.018f), shade(m_hubColor, 1.55f));
+    drawDisc(r, c.x, c.y, hubR * 0.55f, shade(m_hubColor, 0.78f));
+    drawDisc(r, c.x, c.y, hubR * 0.19f, shade(m_hubColor, 1.55f));
 
-    // A marker on the rim makes the rotation readable when the wheel is
-    // symmetric; it rides the top of the wheel.
+    // Four small fasteners, intentionally understated.
+    const float boltRadius = std::max(1.4f, radius * 0.018f);
+    for (float aDeg : {45.0f, 135.0f, 225.0f, 315.0f}) {
+        const float a = degToRad(aDeg);
+        const float boltR = hubR * 0.68f;
+        drawDisc(r, c.x + std::cos(a) * boltR,
+                 c.y + std::sin(a) * boltR, boltRadius,
+                 shade(m_hubColor, 1.8f));
+    }
+
+    // Coloured index on the rim makes the wheel's current orientation clear.
     const float ma = degToRad(m_angle - 90.0f);
-    const float mr = radius - rim * 0.5f;
-    r.drawLine({c.x + std::cos(ma) * (mr - rim * 0.45f),
-                c.y + std::sin(ma) * (mr - rim * 0.45f)},
-               {c.x + std::cos(ma) * (mr + rim * 0.45f),
-                c.y + std::sin(ma) * (mr + rim * 0.45f)},
-               palette().accent, std::max(2.0f, rim * 0.22f));
+    const float markerInner = rimRadius - rim * 0.46f;
+    const float markerOuter = rimRadius + rim * 0.46f;
+    r.drawLine({c.x + std::cos(ma) * markerInner,
+                c.y + std::sin(ma) * markerInner},
+               {c.x + std::cos(ma) * markerOuter,
+                c.y + std::sin(ma) * markerOuter},
+               palette().accent, std::max(2.0f, rim * 0.20f));
 
     if (!m_label.empty()) {
         r.drawText(m_label.c_str(), c.x, c.y + radius * 0.55f, m_fontSize,
                    m_fontFam, m_textColor, Align::Center, VertAlign::Middle);
     }
-    // The occupied-area flag also controls the focus/bounds outline.
+
+    // area controls both occupied bounds and the focus outline.
     if (m_showArea && isFocused()) {
         r.drawRectBorder(b, palette().focus, 2.0f, 8.0f);
     }
