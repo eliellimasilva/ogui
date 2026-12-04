@@ -3247,7 +3247,7 @@ std::vector<PropertyDef> rangeSplitterProps() {
             "selected splitter index, zero based"),
         stringProp<RangeSplitterShifter>(
             "selection", [](const RangeSplitterShifter& w) { return w.selection(); },
-            [](RangeSplitterShifter&, const std::string&) { return false; },
+            nullptr,
             "combined read-only selection label"),
     };
 }
@@ -3268,7 +3268,7 @@ std::vector<PropertyDef> automaticShifterProps() {
             "selected position index, zero based"),
         stringProp<AutomaticShifter>(
             "position", [](const AutomaticShifter& w) { return w.position(); },
-            [](AutomaticShifter&, const std::string&) { return false; },
+            nullptr,
             "current read-only transmission position"),
     };
 }
