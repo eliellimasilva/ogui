@@ -3053,6 +3053,124 @@ private:
 };
 
 // ------------------------------------------------------------------
+// Gearbox controls
+//
+// Each transmission layout is a separate widget. These controls report a
+// selection; drivetrain physics and gear ratios remain the vehicle's job.
+// ------------------------------------------------------------------
+class GearWidgetBase : public Widget {
+public:
+    bool focusableByDefault() const override { return true; }
+    using SelectionCallback = std::function<void(const std::string&)>;
+
+    void setLabel(const std::string& value) { m_label = value; }
+    const std::string& label() const { return m_label; }
+    void setBackgroundColor(const Color& value) { m_background = value; }
+    Color backgroundColor() const { return m_background; }
+    void setAccentColor(const Color& value) { m_accent = value; }
+    Color accentColor() const { return m_accent; }
+    void setTextColor(const Color& value) { m_text = value; }
+    Color textColor() const { return m_text; }
+    void setFontFamily(const std::string& value) { m_fontFamily = value; }
+    const std::string& fontFamily() const { return m_fontFamily; }
+    void setFontSize(int value) { m_fontSize = std::max(8, value); }
+    int fontSize() const { return m_fontSize; }
+    void setOnChanged(SelectionCallback callback) { m_onChanged = std::move(callback); }
+
+protected:
+    void commitSelection(const std::string& value);
+    void drawShell(Rasterizer& r, const char* title) const;
+    void drawButton(Rasterizer& r, const Rect& rect, const std::string& text,
+                    bool active = false) const;
+    void drawText(Rasterizer& r, const std::string& text, const Rect& rect,
+                  int size = 0, const Color* color = nullptr) const;
+
+    std::string m_label;
+    std::string m_fontFamily = "sans";
+    int m_fontSize = 14;
+    Color m_background{ogui::hexColor("#171d19")};
+    Color m_accent{ogui::hexColor("#c49b3c")};
+    Color m_text{ogui::palette().text};
+    SelectionCallback m_onChanged;
+};
+
+class DiscreteGearWidget : public GearWidgetBase {
+public:
+    void setForwardGears(int count);
+    int forwardGears() const { return m_forwardGears; }
+    void setReverseEnabled(bool enabled) { m_reverseEnabled = enabled; }
+    bool reverseEnabled() const { return m_reverseEnabled; }
+    void setGear(int value);
+    int gear() const { return m_gear; } // -1 reverse, 0 neutral, 1..N forward
+    std::string gearText() const;
+
+protected:
+    void shiftBy(int delta);
+    int m_forwardGears = 6;
+    int m_gear = 0;
+    bool m_reverseEnabled = true;
+};
+
+class HPatternShifter : public DiscreteGearWidget {
+public:
+    void onPointerDown(MouseButton btn, const Offset2D& point) override;
+    void onKeyDown(KeyCode key, uint32_t mods) override;
+    void onDraw(Rasterizer& r) const override;
+};
+
+class SequentialShifter : public DiscreteGearWidget {
+public:
+    void onPointerDown(MouseButton btn, const Offset2D& point) override;
+    void onKeyDown(KeyCode key, uint32_t mods) override;
+    void onDraw(Rasterizer& r) const override;
+};
+
+class RangeSplitterShifter : public GearWidgetBase {
+public:
+    void setGroups(const std::string& csv);
+    const std::vector<std::string>& groups() const { return m_groups; }
+    void setGearsPerGroup(int count);
+    int gearsPerGroup() const { return m_gearsPerGroup; }
+    void setSplitOptions(const std::string& csv);
+    const std::vector<std::string>& splitOptions() const { return m_splitOptions; }
+    void setGroupIndex(int value);
+    int groupIndex() const { return m_groupIndex; }
+    void setGearIndex(int value);
+    int gearIndex() const { return m_gearIndex; }
+    void setSplitterIndex(int value);
+    int splitterIndex() const { return m_splitterIndex; }
+    std::string selection() const;
+    void onPointerDown(MouseButton btn, const Offset2D& point) override;
+    void onKeyDown(KeyCode key, uint32_t mods) override;
+    void onDraw(Rasterizer& r) const override;
+
+private:
+    void changePart(int row, int delta);
+    std::vector<std::string> m_groups{"A", "B", "C", "D"};
+    std::vector<std::string> m_splitOptions{"L", "H"};
+    int m_gearsPerGroup = 4;
+    int m_groupIndex = 0;
+    int m_gearIndex = 0;
+    int m_splitterIndex = 0;
+};
+
+class AutomaticShifter : public GearWidgetBase {
+public:
+    void setPositions(const std::string& csv);
+    const std::vector<std::string>& positions() const { return m_positions; }
+    void setPositionIndex(int value);
+    int positionIndex() const { return m_positionIndex; }
+    std::string position() const;
+    void onPointerDown(MouseButton btn, const Offset2D& point) override;
+    void onKeyDown(KeyCode key, uint32_t mods) override;
+    void onDraw(Rasterizer& r) const override;
+
+private:
+    std::vector<std::string> m_positions{"P", "R", "N", "D"};
+    int m_positionIndex = 2;
+};
+
+// ------------------------------------------------------------------
 // AnalogJoystick: a two-axis thumbstick. The thumb is dragged inside a
 // circular well and reports its position as x/y in -1..1; on release it
 // springs back to centre (when autoCenter is on). Meant for virtual
