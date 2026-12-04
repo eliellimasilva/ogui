@@ -158,12 +158,19 @@ void DiscreteGearWidget::setForwardGears(int count) {
     setGear(m_gear);
 }
 
+void DiscreteGearWidget::setReverseEnabled(bool enabled) {
+    m_reverseEnabled = enabled;
+    if (!enabled && m_gear < 0) setGear(0);
+}
+
 void DiscreteGearWidget::setGear(int value) {
-    const int next = std::clamp(value, m_reverseEnabled ? -1 : 0,
-                                m_forwardGears);
-    if (next == m_gear) return;
-    m_gear = next;
-    commitSelection(gearText());
+    m_gear = std::clamp(value, m_reverseEnabled ? -1 : 0, m_forwardGears);
+}
+
+void DiscreteGearWidget::selectGear(int value) {
+    const int before = m_gear;
+    setGear(value);
+    if (m_gear != before) commitSelection(gearText());
 }
 
 std::string DiscreteGearWidget::gearText() const {
@@ -173,7 +180,7 @@ std::string DiscreteGearWidget::gearText() const {
 }
 
 void DiscreteGearWidget::shiftBy(int delta) {
-    setGear(m_gear + delta);
+    selectGear(m_gear + delta);
 }
 
 void HPatternShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
@@ -184,22 +191,22 @@ void HPatternShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     const float footer = std::max(18.0f, b.h * 0.18f);
     const float contentY = p.y - header;
     const float contentH = b.h - header - footer;
-    if (contentY >= contentH) { setGear(0); return; }
+    if (contentY >= contentH) { selectGear(0); return; }
     const int rows = std::max(1, (m_forwardGears + 1) / 2);
     const int row = std::clamp(static_cast<int>(contentY / (contentH / rows)), 0, rows - 1);
     const int col = p.x < b.w * 0.5f ? 0 : 1;
     if (row == 0 && col == 0) {
-        if (m_reverseEnabled) setGear(-1);
+        if (m_reverseEnabled) selectGear(-1);
     } else {
         const int selected = row == 0 ? 1 : row * 2 + col;
-        if (selected <= m_forwardGears) setGear(selected);
+        if (selected <= m_forwardGears) selectGear(selected);
     }
 }
 
 void HPatternShifter::onKeyDown(KeyCode key, uint32_t) {
     if (key == Key_Up || key == Key_Right) shiftBy(1);
     else if (key == Key_Down || key == Key_Left) shiftBy(-1);
-    else if (key == Key_Home) setGear(0);
+    else if (key == Key_Home) selectGear(0);
 }
 
 void HPatternShifter::onDraw(Rasterizer& r) const {
@@ -273,41 +280,32 @@ void RangeSplitterShifter::setGroups(const std::string& csv) {
     auto parsed = splitGearTokens(csv);
     if (!parsed.empty()) m_groups = std::move(parsed);
     m_groupIndex = std::clamp(m_groupIndex, 0, static_cast<int>(m_groups.size()) - 1);
-    commitSelection(selection());
 }
 
 void RangeSplitterShifter::setGearsPerGroup(int count) {
     m_gearsPerGroup = std::clamp(count, 1, 16);
     m_gearIndex = std::clamp(m_gearIndex, 1, m_gearsPerGroup);
-    commitSelection(selection());
 }
 
 void RangeSplitterShifter::setSplitOptions(const std::string& csv) {
     auto parsed = splitGearTokens(csv);
     if (!parsed.empty()) m_splitOptions = std::move(parsed);
     m_splitterIndex = std::clamp(m_splitterIndex, 0, static_cast<int>(m_splitOptions.size()) - 1);
-    commitSelection(selection());
 }
 
 void RangeSplitterShifter::setGroupIndex(int value) {
     const int next = std::clamp(value, 0, static_cast<int>(m_groups.size()) - 1);
-    if (next == m_groupIndex) return;
     m_groupIndex = next;
-    commitSelection(selection());
 }
 
 void RangeSplitterShifter::setGearIndex(int value) {
     const int next = std::clamp(value, 1, m_gearsPerGroup);
-    if (next == m_gearIndex) return;
     m_gearIndex = next;
-    commitSelection(selection());
 }
 
 void RangeSplitterShifter::setSplitterIndex(int value) {
     const int next = std::clamp(value, 0, static_cast<int>(m_splitOptions.size()) - 1);
-    if (next == m_splitterIndex) return;
     m_splitterIndex = next;
-    commitSelection(selection());
 }
 
 std::string RangeSplitterShifter::selection() const {
@@ -316,9 +314,11 @@ std::string RangeSplitterShifter::selection() const {
 }
 
 void RangeSplitterShifter::changePart(int row, int delta) {
+    const std::string before = selection();
     if (row == 0) setGroupIndex(m_groupIndex + delta);
     else if (row == 1) setGearIndex(m_gearIndex + delta);
     else setSplitterIndex(m_splitterIndex + delta);
+    if (selection() != before) commitSelection(selection());
 }
 
 void RangeSplitterShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
@@ -335,7 +335,9 @@ void RangeSplitterShifter::onKeyDown(KeyCode key, uint32_t mods) {
     if (key == Key_Up || key == Key_Right) changePart(1, 1);
     else if (key == Key_Down || key == Key_Left) changePart(1, -1);
     else if (key == Key_Home) {
+        const std::string before = selection();
         setGroupIndex(0); setGearIndex(1); setSplitterIndex(0);
+        if (selection() != before) commitSelection(selection());
     }
     (void)mods;
 }
@@ -375,13 +377,17 @@ void AutomaticShifter::setPositions(const std::string& csv) {
 
 void AutomaticShifter::setPositionIndex(int value) {
     const int next = std::clamp(value, 0, static_cast<int>(m_positions.size()) - 1);
-    if (next == m_positionIndex) return;
     m_positionIndex = next;
-    commitSelection(position());
 }
 
 std::string AutomaticShifter::position() const {
     return m_positions.empty() ? "N" : m_positions[m_positionIndex];
+}
+
+void AutomaticShifter::selectPosition(int value) {
+    const int before = m_positionIndex;
+    setPositionIndex(value);
+    if (m_positionIndex != before) commitSelection(position());
 }
 
 void AutomaticShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
@@ -393,13 +399,13 @@ void AutomaticShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     if (rowH <= 0.0f) return;
     const int index = static_cast<int>((p.y - header) / rowH);
     if (index >= 0 && index < static_cast<int>(m_positions.size()))
-        setPositionIndex(index);
+        selectPosition(index);
 }
 
 void AutomaticShifter::onKeyDown(KeyCode key, uint32_t) {
-    if (key == Key_Up || key == Key_Left) setPositionIndex(m_positionIndex - 1);
-    else if (key == Key_Down || key == Key_Right) setPositionIndex(m_positionIndex + 1);
-    else if (key == Key_Home) setPositionIndex(0);
+    if (key == Key_Up || key == Key_Left) selectPosition(m_positionIndex - 1);
+    else if (key == Key_Down || key == Key_Right) selectPosition(m_positionIndex + 1);
+    else if (key == Key_Home) selectPosition(0);
 }
 
 void AutomaticShifter::onDraw(Rasterizer& r) const {
