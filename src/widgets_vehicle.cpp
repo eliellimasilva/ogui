@@ -251,13 +251,13 @@ void SequentialShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
     else if (y > contentH * 0.66f) shiftBy(-1);
     else if (p.x < b.w * 0.28f) shiftBy(-1);
     else if (p.x > b.w * 0.72f) shiftBy(1);
-    else setGear(0);
+    else selectGear(0);
 }
 
 void SequentialShifter::onKeyDown(KeyCode key, uint32_t) {
     if (key == Key_Up || key == Key_Right) shiftBy(1);
     else if (key == Key_Down || key == Key_Left) shiftBy(-1);
-    else if (key == Key_Home) setGear(0);
+    else if (key == Key_Home) selectGear(0);
 }
 
 void SequentialShifter::onDraw(Rasterizer& r) const {
@@ -375,7 +375,6 @@ void AutomaticShifter::setPositions(const std::string& csv) {
     if (parsed.empty()) return;
     m_positions = std::move(parsed);
     m_positionIndex = std::clamp(m_positionIndex, 0, static_cast<int>(m_positions.size()) - 1);
-    commitSelection(position());
 }
 
 void AutomaticShifter::setPositionIndex(int value) {
