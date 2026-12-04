@@ -81,6 +81,342 @@ void drawSpoke(Rasterizer& r, float cx, float cy, float angleDeg,
 }  // namespace
 
 // ------------------------------------------------------------------
+// Gearbox controls
+// ------------------------------------------------------------------
+namespace {
+
+std::vector<std::string> splitGearTokens(const std::string& csv) {
+    std::vector<std::string> out;
+    std::string token;
+    auto flush = [&]() {
+        const auto first = token.find_first_not_of(" \\t\\r\\n");
+        if (first != std::string::npos) {
+            const auto last = token.find_last_not_of(" \\t\\r\\n");
+            out.push_back(token.substr(first, last - first + 1));
+        }
+        token.clear();
+    };
+    for (char c : csv) {
+        if (c == ',' || c == ';' || c == '|') flush();
+        else token.push_back(c);
+    }
+    flush();
+    return out;
+}
+
+Offset2D gearLocalPoint(const Widget& widget, const Offset2D& point) {
+    const Offset2D origin = widget.absoluteOrigin();
+    return {point.x - origin.x, point.y - origin.y};
+}
+
+} // namespace
+
+void GearWidgetBase::commitSelection(const std::string& value) {
+    if (m_onChanged) m_onChanged(value);
+    announceChange();
+    if (Kernel* k = kernel()) k->invalidate();
+}
+
+void GearWidgetBase::drawShell(Rasterizer& r, const char* title) const {
+    const Rect b = bounds();
+    const float radius = std::max(3.0f, std::min(b.w, b.h) * 0.06f);
+    r.drawRoundedRect(b, m_background, radius);
+    r.drawRectBorder(b, shade(m_background, 1.65f), 1.0f, radius);
+    if (!m_label.empty()) {
+        drawText(r, m_label, Rect{b.x + 5.0f, b.y + 2.0f, b.w - 10.0f,
+                                  std::max(14.0f, b.h * 0.16f)},
+                 std::max(9, m_fontSize - 2), &m_text);
+    } else if (title && *title) {
+        drawText(r, title, Rect{b.x + 5.0f, b.y + 2.0f, b.w - 10.0f,
+                                std::max(14.0f, b.h * 0.16f)},
+                 std::max(9, m_fontSize - 2), &m_text);
+    }
+}
+
+void GearWidgetBase::drawText(Rasterizer& r, const std::string& text,
+                              const Rect& rect, int size,
+                              const Color* color) const {
+    if (text.empty()) return;
+    r.drawText(text.c_str(), rect.x + rect.w * 0.5f,
+               rect.y + rect.h * 0.5f, size > 0 ? size : m_fontSize,
+               m_fontFamily, color ? *color : m_text,
+               Align::Center, VertAlign::Middle);
+}
+
+void GearWidgetBase::drawButton(Rasterizer& r, const Rect& rect,
+                                const std::string& text, bool active) const {
+    const Color fill = active ? shade(m_accent, 0.72f)
+                              : shade(m_background, 1.35f);
+    r.drawRoundedRect(rect, fill, std::max(2.0f, std::min(rect.w, rect.h) * 0.12f));
+    r.drawRectBorder(rect, active ? m_accent : shade(m_background, 1.9f),
+                     active ? 1.8f : 1.0f, 3.0f);
+    drawText(r, text, rect, m_fontSize, active ? &m_text : nullptr);
+}
+
+void DiscreteGearWidget::setForwardGears(int count) {
+    m_forwardGears = std::clamp(count, 1, 32);
+    setGear(m_gear);
+}
+
+void DiscreteGearWidget::setGear(int value) {
+    const int next = std::clamp(value, m_reverseEnabled ? -1 : 0,
+                                m_forwardGears);
+    if (next == m_gear) return;
+    m_gear = next;
+    commitSelection(gearText());
+}
+
+std::string DiscreteGearWidget::gearText() const {
+    if (m_gear < 0) return "R";
+    if (m_gear == 0) return "N";
+    return std::to_string(m_gear);
+}
+
+void DiscreteGearWidget::shiftBy(int delta) {
+    setGear(m_gear + delta);
+}
+
+void HPatternShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
+    if (btn != Mouse_Left) return;
+    const Rect b = bounds();
+    const Offset2D p = gearLocalPoint(*this, point);
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float footer = std::max(18.0f, b.h * 0.18f);
+    const float contentY = p.y - header;
+    const float contentH = b.h - header - footer;
+    if (contentY >= contentH) { setGear(0); return; }
+    const int rows = std::max(1, (m_forwardGears + 1) / 2);
+    const int row = std::clamp(static_cast<int>(contentY / (contentH / rows)), 0, rows - 1);
+    const int col = p.x < b.w * 0.5f ? 0 : 1;
+    if (row == 0 && col == 0) {
+        if (m_reverseEnabled) setGear(-1);
+    } else {
+        const int selected = row == 0 ? 1 : row * 2 + col;
+        if (selected <= m_forwardGears) setGear(selected);
+    }
+}
+
+void HPatternShifter::onKeyDown(KeyCode key, uint32_t) {
+    if (key == Key_Up || key == Key_Right) shiftBy(1);
+    else if (key == Key_Down || key == Key_Left) shiftBy(-1);
+    else if (key == Key_Home) setGear(0);
+}
+
+void HPatternShifter::onDraw(Rasterizer& r) const {
+    if (!m_style.isVisible) return;
+    const Rect b = bounds();
+    if (b.w < 24.0f || b.h < 30.0f) return;
+    drawShell(r, "H-PATTERN");
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float footer = std::max(18.0f, b.h * 0.18f);
+    const float contentY = b.y + header;
+    const float contentH = b.h - header - footer;
+    const int rows = std::max(1, (m_forwardGears + 1) / 2);
+    const float cellH = contentH / rows;
+    const float gap = std::max(2.0f, std::min(b.w, b.h) * 0.025f);
+    for (int row = 0; row < rows; ++row) {
+        for (int col = 0; col < 2; ++col) {
+            int gear = row == 0 && col == 0 ? -1 : (row == 0 ? 1 : row * 2 + col);
+            if (gear == -1 && !m_reverseEnabled) continue;
+            if (gear > m_forwardGears) continue;
+            const float x = b.x + col * b.w * 0.5f + gap;
+            const float y = contentY + row * cellH + gap;
+            const Rect cell{x, y, b.w * 0.5f - gap * 2.0f, cellH - gap * 2.0f};
+            const std::string text = gear < 0 ? "R" : std::to_string(gear);
+            drawButton(r, cell, text, m_gear == gear);
+        }
+    }
+    drawButton(r, Rect{b.x + gap, b.y + b.h - footer + gap,
+                       b.w - gap * 2.0f, footer - gap * 2.0f},
+               "N", m_gear == 0);
+}
+
+void SequentialShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
+    if (btn != Mouse_Left) return;
+    const Rect b = bounds();
+    const Offset2D p = gearLocalPoint(*this, point);
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float y = p.y - header;
+    const float contentH = b.h - header;
+    if (y < contentH * 0.34f) shiftBy(1);
+    else if (y > contentH * 0.66f) shiftBy(-1);
+    else if (p.x < b.w * 0.28f) shiftBy(-1);
+    else if (p.x > b.w * 0.72f) shiftBy(1);
+    else setGear(0);
+}
+
+void SequentialShifter::onKeyDown(KeyCode key, uint32_t) {
+    if (key == Key_Up || key == Key_Right) shiftBy(1);
+    else if (key == Key_Down || key == Key_Left) shiftBy(-1);
+    else if (key == Key_Home) setGear(0);
+}
+
+void SequentialShifter::onDraw(Rasterizer& r) const {
+    if (!m_style.isVisible) return;
+    const Rect b = bounds();
+    if (b.w < 24.0f || b.h < 30.0f) return;
+    drawShell(r, "SEQUENTIAL");
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float bodyY = b.y + header;
+    const float bodyH = b.h - header;
+    const float sideW = b.w * 0.28f;
+    drawButton(r, Rect{b.x + 4.0f, bodyY + 4.0f, b.w - 8.0f, bodyH * 0.25f},
+               "+  UP", false);
+    drawButton(r, Rect{b.x + 4.0f, bodyY + bodyH * 0.72f,
+                       b.w - 8.0f, bodyH * 0.24f}, "DOWN  -", false);
+    drawText(r, gearText(), Rect{b.x + sideW, bodyY + bodyH * 0.28f,
+                                 b.w - sideW * 2.0f, bodyH * 0.40f},
+             std::max(m_fontSize + 5, static_cast<int>(b.h * 0.25f)), &m_accent);
+}
+
+void RangeSplitterShifter::setGroups(const std::string& csv) {
+    auto parsed = splitGearTokens(csv);
+    if (!parsed.empty()) m_groups = std::move(parsed);
+    m_groupIndex = std::clamp(m_groupIndex, 0, static_cast<int>(m_groups.size()) - 1);
+    commitSelection(selection());
+}
+
+void RangeSplitterShifter::setGearsPerGroup(int count) {
+    m_gearsPerGroup = std::clamp(count, 1, 16);
+    m_gearIndex = std::clamp(m_gearIndex, 1, m_gearsPerGroup);
+    commitSelection(selection());
+}
+
+void RangeSplitterShifter::setSplitOptions(const std::string& csv) {
+    auto parsed = splitGearTokens(csv);
+    if (!parsed.empty()) m_splitOptions = std::move(parsed);
+    m_splitterIndex = std::clamp(m_splitterIndex, 0, static_cast<int>(m_splitOptions.size()) - 1);
+    commitSelection(selection());
+}
+
+void RangeSplitterShifter::setGroupIndex(int value) {
+    const int next = std::clamp(value, 0, static_cast<int>(m_groups.size()) - 1);
+    if (next == m_groupIndex) return;
+    m_groupIndex = next;
+    commitSelection(selection());
+}
+
+void RangeSplitterShifter::setGearIndex(int value) {
+    const int next = std::clamp(value, 1, m_gearsPerGroup);
+    if (next == m_gearIndex) return;
+    m_gearIndex = next;
+    commitSelection(selection());
+}
+
+void RangeSplitterShifter::setSplitterIndex(int value) {
+    const int next = std::clamp(value, 0, static_cast<int>(m_splitOptions.size()) - 1);
+    if (next == m_splitterIndex) return;
+    m_splitterIndex = next;
+    commitSelection(selection());
+}
+
+std::string RangeSplitterShifter::selection() const {
+    return m_groups[m_groupIndex] + std::to_string(m_gearIndex) +
+           m_splitOptions[m_splitterIndex];
+}
+
+void RangeSplitterShifter::changePart(int row, int delta) {
+    if (row == 0) setGroupIndex(m_groupIndex + delta);
+    else if (row == 1) setGearIndex(m_gearIndex + delta);
+    else setSplitterIndex(m_splitterIndex + delta);
+}
+
+void RangeSplitterShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
+    if (btn != Mouse_Left) return;
+    const Rect b = bounds();
+    const Offset2D p = gearLocalPoint(*this, point);
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float rowH = (b.h - header) / 3.0f;
+    const int row = std::clamp(static_cast<int>((p.y - header) / rowH), 0, 2);
+    changePart(row, p.x < b.w * 0.5f ? -1 : 1);
+}
+
+void RangeSplitterShifter::onKeyDown(KeyCode key, uint32_t mods) {
+    if (key == Key_Up || key == Key_Right) changePart(1, 1);
+    else if (key == Key_Down || key == Key_Left) changePart(1, -1);
+    else if (key == Key_Home) {
+        setGroupIndex(0); setGearIndex(1); setSplitterIndex(0);
+    }
+    (void)mods;
+}
+
+void RangeSplitterShifter::onDraw(Rasterizer& r) const {
+    if (!m_style.isVisible) return;
+    const Rect b = bounds();
+    if (b.w < 40.0f || b.h < 40.0f) return;
+    drawShell(r, "RANGE / SPLITTER");
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float rowH = (b.h - header) / 3.0f;
+    const char* names[] = {"GROUP", "GEAR", "SPLIT"};
+    const std::string values[] = {m_groups[m_groupIndex],
+                                  std::to_string(m_gearIndex),
+                                  m_splitOptions[m_splitterIndex]};
+    for (int row = 0; row < 3; ++row) {
+        const float y = b.y + header + row * rowH;
+        const Rect line{b.x + 4.0f, y + 2.0f, b.w - 8.0f, rowH - 4.0f};
+        r.drawRoundedRect(line, shade(m_background, 1.18f), 3.0f);
+        drawText(r, std::string(names[row]) + "  ‹", Rect{line.x, line.y, line.w * 0.30f, line.h},
+                 std::max(9, m_fontSize - 2));
+        drawText(r, values[row], Rect{line.x + line.w * 0.30f, line.y,
+                                      line.w * 0.40f, line.h},
+                 m_fontSize, &m_accent);
+        drawText(r, "›", Rect{line.x + line.w * 0.70f, line.y,
+                               line.w * 0.30f, line.h}, m_fontSize);
+    }
+}
+
+void AutomaticShifter::setPositions(const std::string& csv) {
+    auto parsed = splitGearTokens(csv);
+    if (parsed.empty()) return;
+    m_positions = std::move(parsed);
+    m_positionIndex = std::clamp(m_positionIndex, 0, static_cast<int>(m_positions.size()) - 1);
+    commitSelection(position());
+}
+
+void AutomaticShifter::setPositionIndex(int value) {
+    const int next = std::clamp(value, 0, static_cast<int>(m_positions.size()) - 1);
+    if (next == m_positionIndex) return;
+    m_positionIndex = next;
+    commitSelection(position());
+}
+
+std::string AutomaticShifter::position() const {
+    return m_positions.empty() ? "N" : m_positions[m_positionIndex];
+}
+
+void AutomaticShifter::onPointerDown(MouseButton btn, const Offset2D& point) {
+    if (btn != Mouse_Left) return;
+    const Rect b = bounds();
+    const Offset2D p = gearLocalPoint(*this, point);
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float rowH = (b.h - header) / static_cast<float>(m_positions.size());
+    if (rowH <= 0.0f) return;
+    const int index = static_cast<int>((p.y - header) / rowH);
+    if (index >= 0 && index < static_cast<int>(m_positions.size()))
+        setPositionIndex(index);
+}
+
+void AutomaticShifter::onKeyDown(KeyCode key, uint32_t) {
+    if (key == Key_Up || key == Key_Left) setPositionIndex(m_positionIndex - 1);
+    else if (key == Key_Down || key == Key_Right) setPositionIndex(m_positionIndex + 1);
+    else if (key == Key_Home) setPositionIndex(0);
+}
+
+void AutomaticShifter::onDraw(Rasterizer& r) const {
+    if (!m_style.isVisible) return;
+    const Rect b = bounds();
+    if (b.w < 24.0f || b.h < 30.0f || m_positions.empty()) return;
+    drawShell(r, "AUTOMATIC");
+    const float header = std::max(16.0f, b.h * 0.18f);
+    const float rowH = (b.h - header) / static_cast<float>(m_positions.size());
+    for (size_t i = 0; i < m_positions.size(); ++i) {
+        const Rect row{b.x + 4.0f, b.y + header + static_cast<float>(i) * rowH + 2.0f,
+                       b.w - 8.0f, std::max(1.0f, rowH - 4.0f)};
+        drawButton(r, row, m_positions[i], static_cast<int>(i) == m_positionIndex);
+    }
+}
+
+// ------------------------------------------------------------------
 // SteeringWheel
 // ------------------------------------------------------------------
 SteeringWheel::SteeringWheel() = default;
