@@ -13,6 +13,10 @@
   <screen title="Widgets"    path="layouts/layout_widgets.xml"/>
   <screen title="Game"       path="layouts/layout_game.xml"/>
   <screen title="Cockpit"    path="layouts/layout_cockpit.xml"/>
+  <screen title="H-Pattern"  path="layouts/layout_gear_hpattern.xml"/>
+  <screen title="Sequential" path="layouts/layout_gear_sequential.xml"/>
+  <screen title="Range/Splitter" path="layouts/layout_gear_rangesplitter.xml"/>
+  <screen title="Automatic" path="layouts/layout_gear_automatic.xml"/>
   <screen title="3D"         path="layouts/layout_scene3d.xml"/>
   <screen title="Joystick"   path="layouts/layout_joystick.xml"/>
   <screen title="Script"     path="layouts/layout_script.xml"/>
