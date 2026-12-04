@@ -2883,8 +2883,9 @@ public:
     Color rimColor() const { return m_rimColor; }
     void setSpokeColor(const Color& c) { m_spokeColor = c; }
     Color spokeColor() const { return m_spokeColor; }
-    // Show or hide the visualisation of the area the wheel occupies (the rim).
-    // The hub, spokes and turn marker are always drawn.
+    // Show or hide the visualisation of the area the wheel occupies (the
+    // bounding box). The rim (the border that defines the component's
+    // limits), hub, spokes and turn marker are always drawn.
     void setShowArea(bool on) { m_showArea = on; }
     bool showArea() const { return m_showArea; }
     void setArea(bool on) { m_showArea = on; }
@@ -3094,7 +3095,8 @@ public:
     void setRingColor(const Color& c) { m_ringColor = c; }
     Color ringColor() const { return m_ringColor; }
     // Show or hide the visualisation of the area the stick occupies (the
-    // well disc, the outer ring and the crosshair). The thumb is always drawn.
+    // bounding box and the crosshair). The well, ring and thumb are always
+    // drawn.
     void setShowArea(bool on) { m_showArea = on; }
     bool showArea() const { return m_showArea; }
     void setArea(bool on) { m_showArea = on; }
