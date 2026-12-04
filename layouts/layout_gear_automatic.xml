@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- Dedicated interactive example for the automatic gearbox selector. -->
+<screen id="gear_automatic">
+  <panel x="0" y="0" width="100%" height="100%" background="#10151a"/>
+  <label text="AUTOMATIC SHIFTER" x="24" y="64" width="520" height="30"
+         font="anton" fontSize="22" color="#e8d9a8"/>
+  <label text="Seletor de posicoes para transmissao automatica" x="24" y="94"
+         width="650" height="22" fontSize="13" color="#9fb0c0"/>
+
+  <panel x="24" y="132" width="300" height="382" background="#18212a"
+         border="#344858" borderWidth="1" radius="10"/>
+  <label text="POSICOES" x="44" y="146" width="250" height="20"
+         fontSize="12" color="#d2a84f"/>
+  <automaticshifter id="automatic_demo" x="94" y="178" width="160" height="310"
+                    positions="P,R,N,D,L" positionIndex="2"
+                    label="AUTOMATIC" background="#101820" accent="#d2a84f"
+                    color="#e8e4d6" font="anton" fontSize="18"
+                    tooltip="Toque na posicao desejada"/>
+
+  <panel x="348" y="132" width="428" height="382" background="#18212a"
+         border="#344858" borderWidth="1" radius="10"/>
+  <label text="POSICAO ATUAL" x="372" y="154" width="360" height="20"
+         fontSize="12" color="#9fb0c0"/>
+  <label id="auto_position" text="N" x="372" y="184" width="360" height="100"
+         font="anton" fontSize="76" color="#e8d9a8"/>
+  <separator x="372" y="300" width="380" height="1"/>
+  <label text="POSICOES DISPONIVEIS" x="372" y="318" width="250" height="18"
+         fontSize="12" color="#d2a84f"/>
+  <label text="P  -  Park     R  -  Reverse" x="372" y="344" width="350" height="20"
+         fontSize="14" color="#d8dfd1"/>
+  <label text="N  -  Neutral   D  -  Drive   L  -  Low" x="372" y="372"
+         width="370" height="20" fontSize="12" color="#9fb0c0"/>
+  <label text="A lista e configuravel: adicione ou remova posicoes pelo atributo positions."
+         x="372" y="420" width="370" height="48" wrap="true"
+         fontSize="12" color="#8495a5"/>
+
+  <statusbar x="0" y="562" width="100%" height="38" background="#1b2530"
+             anchor="bottom" left="OGUI / TRANSMISSOES"
+             center="AUTOMATIC" right="P | R | N | D | L" size="13"/>
+  <script>
+function ogui_on_update(t, dt)
+  local position = ogui.get("automatic_demo", "position") or "N"
+  ogui.set("auto_position", "text", position)
+end
+  </script>
+</screen>
