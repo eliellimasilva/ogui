@@ -438,6 +438,18 @@ private:
     Widget* m_hovered = nullptr;
     Widget* m_captured = nullptr;      // pointer owner between press/release
     Widget* m_pressed = nullptr;       // widget that received onPointerDown
+    // Independent captures for secondary touch pointers. The legacy mouse
+    // path remains the primary pointer; these slots let other fingers operate
+    // separate widgets without stealing its capture.
+    struct TouchCapture {
+        int id = -1;
+        Widget* captured = nullptr;
+        Widget* pressed = nullptr;
+        float x = 0.0f, y = 0.0f;
+        bool used = false;
+    };
+    TouchCapture m_touchCaptures[InputState::kMaxTouchPoints]{};
+    bool m_multiTouchActive = false;
     Widget* m_clickTarget = nullptr;   // widget inside clickWidget(), nulled
                                        // by forgetWidget() if it is removed
     int m_pressButton = -1;
