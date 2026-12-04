@@ -878,6 +878,21 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
     if (hasStyle) w->applyStyle(st);
 
     // ---- typed widget attributes ----
+    if (auto* gearBase = dynamic_cast<GearWidgetBase*>(w.get())) {
+        if (const std::string* v = get("label")) gearBase->setLabel(*v);
+        if (const std::string* v = get("background")) gearBase->setBackgroundColor(colorOf(*v));
+        if (const std::string* v = get("accent")) gearBase->setAccentColor(colorOf(*v));
+        if (const std::string* v = get("color")) gearBase->setTextColor(colorOf(*v));
+        if (const std::string* v = get("font")) gearBase->setFontFamily(*v);
+        if (const std::string* v = get("fontsize")) { int n = 14; toInt(*v, n); gearBase->setFontSize(n); }
+        if (hasStyle) {
+            gearBase->setBackgroundColor(st.backgroundColor);
+            gearBase->setTextColor(st.textColor);
+            gearBase->setFontFamily(st.fontFamily);
+            gearBase->setFontSize(st.fontSize);
+        }
+    }
+
     if (auto* v3 = dynamic_cast<SceneView*>(w.get())) {
         // Meshes are the host's data (int handles), so XML configures the
         // camera, the light and the clear colour; the host adds geometry.
@@ -1156,19 +1171,6 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
         if (const std::string* v = get("max")) { int n = 60; toInt(*v, n); sl->setMaxSamples(n); }
         if (const std::string* v = get("color")) sl->setLineColor(colorOf(*v));
         if (const std::string* v = get("background")) sl->setBgColor(colorOf(*v));
-    } else if (auto* gearBase = dynamic_cast<GearWidgetBase*>(w.get())) {
-        if (const std::string* v = get("label")) gearBase->setLabel(*v);
-        if (const std::string* v = get("background")) gearBase->setBackgroundColor(colorOf(*v));
-        if (const std::string* v = get("accent")) gearBase->setAccentColor(colorOf(*v));
-        if (const std::string* v = get("color")) gearBase->setTextColor(colorOf(*v));
-        if (const std::string* v = get("font")) gearBase->setFontFamily(*v);
-        if (const std::string* v = get("fontsize")) { int n = 14; toInt(*v, n); gearBase->setFontSize(n); }
-        if (hasStyle) {
-            gearBase->setBackgroundColor(st.backgroundColor);
-            gearBase->setTextColor(st.textColor);
-            gearBase->setFontFamily(st.fontFamily);
-            gearBase->setFontSize(st.fontSize);
-        }
     } else if (auto* sw = dynamic_cast<SteeringWheel*>(w.get())) {
         // maxAngle first: authoring both must not clamp the authored angle
         // against the default lock-to-lock. `max` is the same attribute under
