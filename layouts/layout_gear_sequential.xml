@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<!-- Dedicated interactive example for the sequential gearbox selector. -->
+<screen id="gear_sequential">
+  <panel x="0" y="0" width="100%" height="100%" background="#11151b"/>
+  <label text="SEQUENTIAL SHIFTER" x="24" y="64" width="520" height="30"
+         font="anton" fontSize="22" color="#e8d9a8"/>
+  <label text="Trocas em sequencia: subir e reduzir marchas" x="24" y="94"
+         width="620" height="22" fontSize="13" color="#9fb0c0"/>
+
+  <panel x="24" y="132" width="300" height="382" background="#19212a"
+         border="#354657" borderWidth="1" radius="10"/>
+  <label text="SELETOR" x="44" y="146" width="250" height="20"
+         fontSize="12" color="#d2a84f"/>
+  <sequential id="sequential_demo" x="84" y="178" width="180" height="310"
+              forwardGears="12" reverse="true" gear="0"
+              label="12-SPEED" background="#101820" accent="#d2a84f"
+              color="#e8e4d6" font="anton" fontSize="20"
+              tooltip="Toque na parte superior para subir e inferior para reduzir"/>
+
+  <panel x="348" y="132" width="428" height="382" background="#19212a"
+         border="#354657" borderWidth="1" radius="10"/>
+  <label text="MARCHA SELECIONADA" x="372" y="154" width="360" height="20"
+         fontSize="12" color="#9fb0c0"/>
+  <label id="seq_gear" text="N" x="372" y="184" width="360" height="100"
+         font="anton" fontSize="76" color="#e8d9a8"/>
+  <separator x="372" y="300" width="380" height="1"/>
+  <label text="CONFIGURACAO" x="372" y="318" width="180" height="18"
+         fontSize="12" color="#d2a84f"/>
+  <label text="12 marchas para frente" x="372" y="344" width="350" height="20"
+         fontSize="14" color="#d8dfd1"/>
+  <label text="Ré habilitada  |  Incremento de uma marcha" x="372" y="372"
+         width="370" height="20" fontSize="12" color="#9fb0c0"/>
+  <label text="Toque na metade superior para aumentar e na inferior para reduzir."
+         x="372" y="420" width="370" height="48" wrap="true"
+         fontSize="12" color="#8495a5"/>
+
+  <statusbar x="0" y="562" width="100%" height="38" background="#1b2530"
+             anchor="bottom" left="OGUI / TRANSMISSOES"
+             center="SEQUENTIAL" right="UP: +1  |  DOWN: -1" size="13"/>
+  <script>
+function ogui_on_update(t, dt)
+  local gear = tonumber(ogui.get("sequential_demo", "gear")) or 0
+  local text = "N"
+  if gear < 0 then text = "R"
+  elseif gear > 0 then text = tostring(gear) end
+  ogui.set("seq_gear", "text", text)
+end
+  </script>
+</screen>
