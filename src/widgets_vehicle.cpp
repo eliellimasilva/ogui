@@ -186,7 +186,8 @@ void SteeringWheel::onDraw(Rasterizer& r) const {
         r.drawText(m_label.c_str(), c.x, c.y + radius * 0.55f, m_fontSize,
                    m_fontFam, m_textColor, Align::Center, VertAlign::Middle);
     }
-    if (isFocused()) {
+    // The occupied-area flag also controls the focus/bounds outline.
+    if (m_showArea && isFocused()) {
         r.drawRectBorder(b, palette().focus, 2.0f, 8.0f);
     }
 }
@@ -555,9 +556,8 @@ void AnalogJoystick::onDraw(Rasterizer& r) const {
                    m_fontSize, m_fontFam, m_textColor, Align::Center,
                    VertAlign::Middle);
     }
-    // Focus remains visible without painting the entire occupied rectangle.
-    // A translucent fill resembles a debug hit-area overlay in normal use.
-    if (isFocused()) {
+    // Keep the focus/bounds outline under the same debug-area flag.
+    if (m_showArea && isFocused()) {
         r.drawRectBorder(b, palette().focus, 2.0f, 6.0f);
     }
 }
