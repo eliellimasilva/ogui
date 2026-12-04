@@ -83,7 +83,10 @@ int main() {
     // Ids the demo gallery binds to (examples/gallery.hpp) or setText()s.
     const char* required[] = {"bg_inst",   "ce_curve", "cp_tint",  "md_confirm",
                               "pp_mesh",   "re_ramp",  "tr_files", "ts_vsync",
-                              "lbl_tree",  "lbl_cp",   "lbl_title"};
+                              "lbl_tree",  "lbl_cp",   "lbl_title",
+                              "hpattern_demo", "h_gear", "sequential_demo",
+                              "seq_gear", "range_demo", "range_selection",
+                              "automatic_demo", "auto_position"};
     for (const char* id : required)
         CHECK(allIds.count(id) != 0);
 
