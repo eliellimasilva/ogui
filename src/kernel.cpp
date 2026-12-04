@@ -1248,7 +1248,7 @@ void Kernel::update() {
         // already received onPointerDown before the second finger arrived.
         bool hasCapture = false;
         for (const auto& slot : m_touchCaptures) if (slot.used) hasCapture = true;
-        if (!hasCapture && m_touchDown && m_touchPrimary >= 0) {
+        if (!hasCapture && m_touchDown && m_prevDown && m_touchPrimary >= 0) {
             for (int i = 0; i < n; ++i) {
                 if (m_input.touches[i].id != m_touchPrimary) continue;
                 auto& slot = m_touchCaptures[0];
