@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- Dedicated interactive example for the H-pattern gearbox selector. -->
+<screen id="gear_hpattern">
+  <panel x="0" y="0" width="100%" height="100%" background="#101710"/>
+  <label text="H-PATTERN SHIFTER" x="24" y="64" width="520" height="30"
+         font="anton" fontSize="22" color="#e8d9a8"/>
+  <label text="Selecao manual em grade H - 8 marchas a frente" x="24" y="94"
+         width="620" height="22" fontSize="13" color="#9fb08f"/>
+
+  <panel x="24" y="132" width="300" height="382" background="#171f17"
+         border="#344333" borderWidth="1" radius="10"/>
+  <label text="ALAVANCA" x="44" y="146" width="250" height="20"
+         fontSize="12" color="#c49b3c"/>
+  <hpattern id="hpattern_demo" x="66" y="178" width="216" height="310"
+            forwardGears="8" reverse="true" gear="0"
+            label="8-SPEED" background="#111811" accent="#c49b3c"
+            color="#e8e4d6" font="anton" fontSize="18"
+            tooltip="Toque em uma posicao para selecionar a marcha"/>
+
+  <panel x="348" y="132" width="428" height="382" background="#171f17"
+         border="#344333" borderWidth="1" radius="10"/>
+  <label text="TRANSMISSAO ATUAL" x="372" y="154" width="360" height="20"
+         fontSize="12" color="#9fb08f"/>
+  <label id="h_gear" text="N" x="372" y="184" width="360" height="100"
+         font="anton" fontSize="76" color="#e8d9a8"/>
+  <separator x="372" y="300" width="380" height="1"/>
+  <label text="CONFIGURACAO" x="372" y="318" width="180" height="18"
+         fontSize="12" color="#c49b3c"/>
+  <label text="8 marchas para frente" x="372" y="344" width="350" height="20"
+         fontSize="14" color="#d8dfd1"/>
+  <label text="Ré habilitada  |  Neutro na fileira inferior" x="372" y="372"
+         width="370" height="20" fontSize="12" color="#9fb08f"/>
+  <label text="Use o toque ou as setas do teclado para mudar." x="372" y="430"
+         width="370" height="38" wrap="true" fontSize="12" color="#7f8c76"/>
+
+  <statusbar x="0" y="562" width="100%" height="38" background="#1b291b"
+             anchor="bottom" left="OGUI / TRANSMISSOES"
+             center="H-PATTERN" right="R | 1-8 | N" size="13"/>
+  <script>
+function ogui_on_update(t, dt)
+  local gear = tonumber(ogui.get("hpattern_demo", "gear")) or 0
+  local text = "N"
+  if gear < 0 then text = "R"
+  elseif gear > 0 then text = tostring(gear) end
+  ogui.set("h_gear", "text", text)
+end
+  </script>
+</screen>
