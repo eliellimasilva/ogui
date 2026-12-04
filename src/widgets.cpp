@@ -526,6 +526,14 @@ std::map<std::string, WidgetFactory>& widgetRegistry() {
         reg["steeringwheel"] = mk<SteeringWheel>;
         reg["pedal"] = mk<Pedal>;
         reg["speedometer"] = mk<Speedometer>;
+        reg["hpattern"] = mk<HPatternShifter>;
+        reg["hpatternshifter"] = mk<HPatternShifter>;
+        reg["sequential"] = mk<SequentialShifter>;
+        reg["sequentialshifter"] = mk<SequentialShifter>;
+        reg["rangesplitter"] = mk<RangeSplitterShifter>;
+        reg["rangesplittershifter"] = mk<RangeSplitterShifter>;
+        reg["automaticshifter"] = mk<AutomaticShifter>;
+        reg["autoshifter"] = mk<AutomaticShifter>;
         reg["joystick"] = mk<AnalogJoystick>;
         reg["analogstick"] = mk<AnalogJoystick>;
         // 3D viewport: the host attaches the scene's meshes and calls
