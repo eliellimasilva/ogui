@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- Dedicated interactive example for a range + splitter gearbox. -->
+<screen id="gear_rangesplitter">
+  <panel x="0" y="0" width="100%" height="100%" background="#17130f"/>
+  <label text="RANGE / SPLITTER SHIFTER" x="24" y="64" width="620" height="30"
+         font="anton" fontSize="22" color="#e8d9a8"/>
+  <label text="Transmissao pesada com grupos, marchas e divisor" x="24" y="94"
+         width="650" height="22" fontSize="13" color="#b6a48a"/>
+
+  <panel x="24" y="132" width="340" height="382" background="#211b14"
+         border="#59462b" borderWidth="1" radius="10"/>
+  <label text="SELETOR DE GRUPO / MARCHA" x="44" y="146" width="300" height="20"
+         fontSize="12" color="#d2a84f"/>
+  <rangesplitter id="range_demo" x="74" y="180" width="240" height="300"
+                 groups="A,B,C,D" gearsPerGroup="4" splitOptions="L,H"
+                 groupIndex="0" gearIndex="1" splitterIndex="0"
+                 label="RANGE BOX" background="#15120e" accent="#d2a84f"
+                 color="#f0e5d1" font="anton" fontSize="16"
+                 tooltip="Toque na metade esquerda ou direita de cada linha"/>
+
+  <panel x="388" y="132" width="388" height="382" background="#211b14"
+         border="#59462b" borderWidth="1" radius="10"/>
+  <label text="COMBINACAO ATUAL" x="412" y="154" width="340" height="20"
+         fontSize="12" color="#b6a48a"/>
+  <label id="range_selection" text="A1L" x="412" y="184" width="340" height="100"
+         font="anton" fontSize="72" color="#e8d9a8"/>
+  <separator x="412" y="300" width="340" height="1"/>
+  <label text="CONFIGURACAO" x="412" y="318" width="180" height="18"
+         fontSize="12" color="#d2a84f"/>
+  <label text="4 grupos  |  4 marchas por grupo" x="412" y="344"
+         width="330" height="20" fontSize="14" color="#e2d7c5"/>
+  <label text="Divisor: LOW / HIGH" x="412" y="372" width="330" height="20"
+         fontSize="12" color="#b6a48a"/>
+  <label text="Cada linha representa um seletor. Toque a esquerda para reduzir e a direita para avancar."
+         x="412" y="414" width="330" height="58" wrap="true"
+         fontSize="12" color="#a9977d"/>
+
+  <statusbar x="0" y="562" width="100%" height="38" background="#2a2117"
+             anchor="bottom" left="OGUI / TRANSMISSOES"
+             center="RANGE + SPLITTER" right="A-D | 1-4 | L-H" size="13"/>
+  <script>
+function ogui_on_update(t, dt)
+  local selection = ogui.get("range_demo", "selection") or "A1L"
+  ogui.set("range_selection", "text", selection)
+end
+  </script>
+</screen>
