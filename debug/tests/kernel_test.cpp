@@ -4201,6 +4201,56 @@ static void testOnDemandWidgets() {
     CHECK(kbdChanges.size() == 3);
 }
 
+static void testSimultaneousTouchControls() {
+    Kernel k;
+    k.init();
+    auto screen = std::make_shared<Screen>("cockpit");
+    screen->width = 800;
+    screen->height = 600;
+
+    auto bg = std::make_shared<Panel>();
+    bg->setBounds(Rect{0, 0, 800, 600});
+    auto pedal = std::make_shared<Pedal>();
+    pedal->setBounds(Rect{20, 20, 100, 100});
+    auto wheel = std::make_shared<SteeringWheel>();
+    wheel->setBounds(Rect{200, 20, 160, 160});
+    screen->widgets.push_back(bg);
+    screen->widgets.push_back(pedal);
+    screen->widgets.push_back(wheel);
+    k.pushScreen(screen);
+
+    InputState st = makeInput();
+    st.touches[0] = {11, 50.0f, 50.0f};
+    st.touchCount = 1;
+    k.frame(st);
+    CHECK(pedal->pressed());
+
+    // A second finger lands on the wheel while the first still holds the pedal.
+    st.touches[1] = {12, 350.0f, 100.0f};
+    st.touchCount = 2;
+    k.frame(st);
+
+    // Move the wheel finger around its centre; the pedal finger stays down.
+    st.touches[1] = {12, 280.0f, 30.0f};
+    k.frame(st);
+    CHECK(pedal->pressed());
+    CHECK(std::fabs(wheel->angle()) > 1.0f);
+
+    // Lift only the pedal finger. The wheel capture must remain active.
+    st.touches[0] = st.touches[1];
+    st.touchCount = 1;
+    k.frame(st);
+    CHECK(!pedal->pressed());
+
+    st.touches[0] = {12, 270.0f, 30.0f};
+    k.frame(st);
+    CHECK(std::fabs(wheel->angle()) > 1.0f);
+
+    // Final release ends the wheel drag cleanly.
+    st.touchCount = 0;
+    k.frame(st);
+}
+
 int main() {
     testDrawList();
     testHitTestAndFocus();
@@ -4255,6 +4305,7 @@ int main() {
     testDpiScale();
     testInspection();
     testHost();
+    testSimultaneousTouchControls();
 
     if (g_failures) {
         std::cerr << "kernel_test: " << g_failures << " failure(s)\n";
