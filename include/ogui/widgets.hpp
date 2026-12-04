@@ -2927,9 +2927,9 @@ private:
     std::string m_label;
     std::string m_fontFam = "sans";
     int m_fontSize = 12;
-    Color m_rimColor{ogui::hexColor("#2b2b2b")};
-    Color m_spokeColor{ogui::hexColor("#8a8a8a")};
-    Color m_hubColor{ogui::hexColor("#3c3c3c")};
+    Color m_rimColor{ogui::hexColor("#202428")};
+    Color m_spokeColor{ogui::hexColor("#3b4248")};
+    Color m_hubColor{ogui::hexColor("#292f34")};
     bool m_showArea = false;
     Color m_textColor{ogui::palette().text};
     AngleCallback m_onChanged;
