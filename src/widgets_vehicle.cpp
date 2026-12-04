@@ -211,12 +211,20 @@ void SteeringWheel::onDraw(Rasterizer& r) const {
     // Four small fasteners, intentionally understated.
     const float boltRadius = std::max(1.4f, radius * 0.018f);
     for (float aDeg : {45.0f, 135.0f, 225.0f, 315.0f}) {
-        const float a = degToRad(aDeg);
+        const float a = degToRad(m_angle + aDeg);
         const float boltR = hubR * 0.68f;
         drawDisc(r, c.x + std::cos(a) * boltR,
                  c.y + std::sin(a) * boltR, boltRadius,
                  shade(m_hubColor, 1.8f));
     }
+    // The centre is circular, so its motion needs a small asymmetric cue.
+    // This short molded mark rotates with the spokes and hub fasteners.
+    const float hubMarkA = degToRad(m_angle - 90.0f);
+    r.drawLine({c.x + std::cos(hubMarkA) * hubR * 0.28f,
+                c.y + std::sin(hubMarkA) * hubR * 0.28f},
+               {c.x + std::cos(hubMarkA) * hubR * 0.48f,
+                c.y + std::sin(hubMarkA) * hubR * 0.48f},
+               shade(m_hubColor, 2.0f), std::max(1.5f, radius * 0.025f));
 
     // Coloured index on the rim makes the wheel's current orientation clear.
     const float ma = degToRad(m_angle - 90.0f);
