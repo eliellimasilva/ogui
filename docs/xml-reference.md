@@ -575,6 +575,10 @@ reads, and the speedometer displays a number it is given.
 | `pedal` | `label`, `value` (travel 0..1), `speed` (full presses per second, default 7), `plateColor`, `accent`, `housingColor` (`background` also fills the housing); hold the pointer or `Space`/`Enter` to press it | — |
 | `speedometer` | `value`, `min`, `max`, `redline` (value the red zone starts at; max = none), `unit` (default `km/h`), `label`, `needleColor`, `tickColor`, `dialColor` (`background` also fills the dial) | — |
 | `joystick` / `analogstick` | `valueX`, `valueY` (thumb position, -1..1), `deadzone` (radius that reads as centred), `autoCenter` (default true), `returnSpeed` (units/sec), `label`, `baseColor` (`background` also fills the well), `thumbColor`, `ringColor` (`border` also colours the ring), `area` (show/hide the occupied-area debug overlay, default false; set `area="true"` to display the layout bounds and crosshair) | — |
+| `hpattern` / `hpatternshifter` | `forwardGears` (1..32, default 6), `reverse` (default true), `gear` (-1 reverse, 0 neutral, 1..N forward), shared `label`, `background`, `accent`, `color`, `font`, `fontSize`; tap a gate or use arrows | — |
+| `sequential` / `sequentialshifter` | Same gear properties as H-pattern; tap the upper/lower shift zones or use Up/Down | — |
+| `rangesplitter` / `rangesplittershifter` | `groups` (comma-separated, default A,B,C,D), `gearsPerGroup` (default 4), `splitOptions` (default L,H), `groupIndex`, `gearIndex` (one-based), `splitterIndex`; shared visual properties; tap left/right halves of each row | — |
+| `automaticshifter` / `autoshifter` | `positions` (comma-separated, default P,R,N,D), `positionIndex` (zero-based), read-only `position`; shared visual properties; tap a position or use Up/Down | — |
 
 `steeringwheel` turns by the shortest arc from where it is, so a drag across
 the ±180° seam does not spin the rim the long way round; a release eases it
@@ -583,6 +587,38 @@ and 0 on release — the plate's travel is a drawn animation, not the value —
 while `setValue()`/`ogui.set` can drive an analog value in between. The wheel
 and the pedal fire `change` on user interaction, so a script can react instead
 of polling; the speedometer is read-only apart from its `value` property.
+
+The four gearbox controls are selectors only: they expose the driver's requested
+gear or position, not gear ratios, engine coupling or vehicle physics. Their
+programmatic setters are silent; user taps and key shifts announce `change`.
+A host can read the values through the property registry or attach the C++
+selection callback.
+
+```xml
+<!-- Six-speed H gate -->
+<hpattern id="hgear" x="20" y="20" width="150" height="190"
+          forwardGears="6" reverse="true" gear="0"/>
+
+<!-- A sequential transmission with 12 forward gears -->
+<sequential id="seq" x="190" y="20" width="90" height="190"
+            forwardGears="12" reverse="true"/>
+
+<!-- Four ranges, four gears per range, low/high splitter -->
+<rangesplitter id="rangebox" x="300" y="20" width="180" height="190"
+               groups="A,B,C,D" gearsPerGroup="4"
+               splitOptions="L,H"/>
+
+<!-- A configurable automatic selector -->
+<automaticshifter id="auto" x="500" y="20" width="90" height="190"
+                  positions="P,R,N,D,L"/>
+```
+
+For the discrete shifters, `gear` is -1 for reverse, 0 for neutral and 1..N
+for forward gears. For the range/splitter control, `selection` is a
+read-only combined label (for example `B3H`). For the automatic control,
+`position` is the selected token (for example `D`). These values let a game
+map the selector to each vehicle's own transmission definition without forcing
+all vehicles to share a fixed gear count or ratio table.
 
 ### 3D viewport
 
