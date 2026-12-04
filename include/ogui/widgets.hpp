@@ -2883,6 +2883,12 @@ public:
     Color rimColor() const { return m_rimColor; }
     void setSpokeColor(const Color& c) { m_spokeColor = c; }
     Color spokeColor() const { return m_spokeColor; }
+    // Show or hide the visualisation of the area the wheel occupies (the rim).
+    // The hub, spokes and turn marker are always drawn.
+    void setShowArea(bool on) { m_showArea = on; }
+    bool showArea() const { return m_showArea; }
+    void setArea(bool on) { m_showArea = on; }
+    bool area() const { return m_showArea; }
     void setHubColor(const Color& c) { m_hubColor = c; }
     Color hubColor() const { return m_hubColor; }
     void setTextColor(const Color& c) { m_textColor = c; }
@@ -2923,6 +2929,7 @@ private:
     Color m_rimColor{ogui::hexColor("#2b2b2b")};
     Color m_spokeColor{ogui::hexColor("#8a8a8a")};
     Color m_hubColor{ogui::hexColor("#3c3c3c")};
+    bool m_showArea = true;
     Color m_textColor{ogui::palette().text};
     AngleCallback m_onChanged;
 };
@@ -3086,6 +3093,12 @@ public:
     Color thumbColor() const { return m_thumbColor; }
     void setRingColor(const Color& c) { m_ringColor = c; }
     Color ringColor() const { return m_ringColor; }
+    // Show or hide the visualisation of the area the stick occupies (the
+    // well disc, the outer ring and the crosshair). The thumb is always drawn.
+    void setShowArea(bool on) { m_showArea = on; }
+    bool showArea() const { return m_showArea; }
+    void setArea(bool on) { m_showArea = on; }
+    bool area() const { return m_showArea; }
     void setTextColor(const Color& c) { m_textColor = c; }
     Color textColor() const { return m_textColor; }
     void setFontFamily(const std::string& f) { m_fontFam = f; }
@@ -3125,6 +3138,7 @@ private:
     Color m_thumbColor{ogui::palette().accent};
     Color m_ringColor{ogui::palette().borderStrong};
     Color m_textColor{ogui::palette().text};
+    bool m_showArea = true;
     AxisCallback m_onChanged;
 };
 

@@ -1170,6 +1170,13 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
         }
         if (const std::string* v = get("angle")) { float a = 0.0f; toFloat(*v, a); sw->setAngle(a); }
         if (const std::string* v = get("autocenter")) sw->setAutoCenter(toBool(*v));
+        if (const std::string* v = get("area")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("showarea")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("occupiedarea")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("occupied")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("bounds")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("showoccupiedarea")) sw->setShowArea(toBool(*v));
+        if (const std::string* v = get("showoccupied")) sw->setShowArea(toBool(*v));
         if (const std::string* v = get("label")) sw->setLabel(*v);
         if (const std::string* v = get("rimcolor")) sw->setRimColor(colorOf(*v));
         if (const std::string* v = get("spokecolor")) sw->setSpokeColor(colorOf(*v));
@@ -1211,6 +1218,13 @@ void XmlParser::applyAttributes(const std::shared_ptr<Widget>& w,
         if (const std::string* v = get("valuey")) { float y = 0.0f; toFloat(*v, y); js->setY(y); }
         if (const std::string* v = get("deadzone")) { float dz = 0.0f; toFloat(*v, dz); js->setDeadzone(dz); }
         if (const std::string* v = get("autocenter")) js->setAutoCenter(toBool(*v));
+        if (const std::string* v = get("area")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("showarea")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("occupiedarea")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("occupied")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("bounds")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("showoccupiedarea")) js->setShowArea(toBool(*v));
+        if (const std::string* v = get("showoccupied")) js->setShowArea(toBool(*v));
         if (const std::string* v = get("returnspeed")) { float s = 8.0f; toFloat(*v, s); js->setReturnSpeed(s); }
         if (const std::string* v = get("label")) js->setLabel(*v);
         if (const std::string* v = get("basecolor")) js->setBaseColor(colorOf(*v));

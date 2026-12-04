@@ -2970,6 +2970,55 @@ std::vector<PropertyDef> steeringwheelProps() {
                 return true;
             },
             "ease the rim back to centre after release"),
+        boolProp<SteeringWheel>(
+            "area", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "show the area the wheel occupies (the rim)"),
+        boolProp<SteeringWheel>(
+            "showarea", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<SteeringWheel>(
+            "occupiedarea", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<SteeringWheel>(
+            "occupied", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<SteeringWheel>(
+            "bounds", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<SteeringWheel>(
+            "showoccupied", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<SteeringWheel>(
+            "showoccupiedarea", [](const SteeringWheel& s) { return s.showArea(); },
+            [](SteeringWheel& s, bool v) {
+                s.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
         stringProp<SteeringWheel>(
             "label", [](const SteeringWheel& s) { return s.label(); },
             [](SteeringWheel& s, const std::string& v) {
@@ -3146,6 +3195,55 @@ std::vector<PropertyDef> joystickProps() {
                 return true;
             },
             "spring back to centre on release"),
+        boolProp<AnalogJoystick>(
+            "area", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "show the area the stick occupies (well, ring, crosshair)"),
+        boolProp<AnalogJoystick>(
+            "showarea", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<AnalogJoystick>(
+            "occupiedarea", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<AnalogJoystick>(
+            "occupied", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<AnalogJoystick>(
+            "bounds", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<AnalogJoystick>(
+            "showoccupied", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
+        boolProp<AnalogJoystick>(
+            "showoccupiedarea", [](const AnalogJoystick& j) { return j.showArea(); },
+            [](AnalogJoystick& j, bool v) {
+                j.setShowArea(v);
+                return true;
+            },
+            "alias of area"),
         numberProp<AnalogJoystick>(
             "returnspeed", [](const AnalogJoystick& j) { return static_cast<double>(j.returnSpeed()); },
             [](AnalogJoystick& j, double v) {

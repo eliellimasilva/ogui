@@ -147,7 +147,9 @@ void SteeringWheel::onDraw(Rasterizer& r) const {
     if (radius <= 3.0f) return;
 
     const float rim = std::max(5.0f, radius * 0.12f);
-    drawRing(r, c.x, c.y, radius - rim * 0.5f, rim, m_rimColor);
+    if (m_showArea) {
+        drawRing(r, c.x, c.y, radius - rim * 0.5f, rim, m_rimColor);
+    }
 
     // Three spokes: right, down and left, all carried by the wheel angle.
     const float hubR = radius * 0.26f;
@@ -519,13 +521,14 @@ void AnalogJoystick::onDraw(Rasterizer& r) const {
     const Offset2D c = centre();
     const float rad = radius();
 
-    // Base well.
-    drawDisc(r, c.x, c.y, rad + 4.0f, m_baseColor);
-    drawRing(r, c.x, c.y, rad, 2.0f, m_ringColor);
-
-    // Crosshair.
-    r.drawLine({c.x - rad, c.y}, {c.x + rad, c.y}, withAlpha(m_ringColor, 90), 1.0f);
-    r.drawLine({c.x, c.y - rad}, {c.x, c.y + rad}, withAlpha(m_ringColor, 90), 1.0f);
+    // Base well + occupied area visualisation (optional).
+    if (m_showArea) {
+        drawDisc(r, c.x, c.y, rad + 4.0f, m_baseColor);
+        drawRing(r, c.x, c.y, rad, 2.0f, m_ringColor);
+        // Crosshair.
+        r.drawLine({c.x - rad, c.y}, {c.x + rad, c.y}, withAlpha(m_ringColor, 90), 1.0f);
+        r.drawLine({c.x, c.y - rad}, {c.x, c.y + rad}, withAlpha(m_ringColor, 90), 1.0f);
+    }
 
     // Thumb.
     const float tx = c.x + m_x * rad;
